@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Download Craft</AssemblyName>
+    <RootNamespace>DownloadCraft</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <Version>3.3.4</Version>
+    <Product>Download Craft</Product>
+    <Description>Fast multi-connection download manager</Description>
+    <Company>Download Craft</Company>
+    <Copyright>Download Craft</Copyright>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Framework-dependent desktop output, using the installed Windows .NET runtime. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishDir>..\..\dist\native-3.3.4\</PublishDir>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB0014;WFO1000;WFO5001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\*.png" />
+    <EmbeddedResource Include="Assets\app.ico" />
+    <EmbeddedResource Include="Assets\text.json" />
+    <EmbeddedResource Include="Assets\guide.txt" />
+    <EmbeddedResource Include="Assets\guide-ar.txt" />
+  </ItemGroup>
+
+  <!-- the browser extension folders go next to the program (Browser integration points people at them) -->
+  <ItemGroup>
+    <None Include="..\..\tools\youtube\**\*" Link="tools\youtube\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\extension\chromium\**\*" Link="extension\chromium\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\extension\firefox\**\*" Link="extension\firefox\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+</Project>

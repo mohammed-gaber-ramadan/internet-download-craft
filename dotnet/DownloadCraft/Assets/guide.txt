@@ -1,0 +1,336 @@
+
+= Welcome to Download Craft | app_logo
+The C#/.NET Windows application is the primary product and the only version receiving further development. The Python version is being retired.
+
+Download Craft is a download manager: it fetches files from the internet using parallel connections where supported, keeps every download organised, and lets you pause, resume and schedule them.
+== What it does for you
+- **Parallel downloads.** Each file is split into parts that are fetched over several connections at the same time. When one connection finishes its part, it helps the slowest one, so all of them stay busy until the end.
+- **Resume supported files.** If your internet drops, the computer restarts or you press Stop, a resumable file can continue later from where it stopped. Servers without range support restart from the beginning.
+- **Catches downloads from your browser** (Chrome, Edge and Firefox), including videos playing on web pages.
+- **Keeps things tidy.** Files are sorted into folders by type: Compressed, Documents, Images, Music, Programs and Video.
+- **Works while you're away.** Queues, a scheduler, and an option to turn the computer off when everything is done.
+- **Checks your files.** A virus check after each download, and checksum checking to prove a file is intact.
+== How to use this guide
+Pick a chapter on the left, or type a word in the search box at the top-left. Use **Previous** and **Next** at the bottom to read it like a book. Grey buttons like the one below do the thing being explained, so you can try it straight away.
+@ chapter:first | Start with: Your first download | 1 minute
+@ chapter:practice | Practice downloads | safe test files for every feature
+> Press **F1** anywhere in Download Craft to open this guide again. To print it or read it in your web browser, press **Open as web page** at the bottom.
+
+= Your first download (in 1 minute) | resume
+== The quickest way: copy a link
+1. In your web browser, right-click a download link and choose **Copy link address**.
+2. Download Craft notices the copied link and opens the **Download File Info** window by itself.
+3. Check where the file will be saved (**Save As**), then press **Start Download**.
+4. The progress window shows the speed and the time left. When it's done, the **Download complete** window lets you open the file or its folder.
+== Or type the address yourself
+1. Press **Add URL** on the toolbar (or press **Ctrl+N**).
+2. Paste or type the address, then press **OK**.
+3. Press **Start Download**.
+@ practice:image | Try it: download a NASA photo (1.8 MB) | public domain picture
+> The link must point to the file itself (it usually ends in `.zip`, `.exe`, `.pdf`, `.mp4`...). For links that open a web page first, use the browser extension (chapter **Catching downloads from your browser**).
+
+= The main window | folder_all
+== The toolbar
+- **Add URL** - add a new download by its address.
+- **Resume** - continue the selected download(s). **Stop** - pause them. **Stop All** - pause everything.
+- **Delete** - remove the selected downloads from the list (you choose whether to delete the files too). **Delete Done** - remove every finished download from the list; the files stay on your disk.
+- **Options** - all settings. **Scheduler** - queues and timers.
+- **Start Queue / Stop Queue** - start or stop the selected queue (the main queue when no queue is selected).
+- **Grabber** - find every file of a chosen type on a website. **Batch** - add many similar addresses at once. **History** - completed downloads and statistics (Ctrl+H).
+Grey buttons can't be used right now: for example, **Resume** is grey until you select a stopped download.
+== Categories (left side)
+- **All Downloads** shows everything; open it to see one type only (Compressed, Documents, Images, Music, Programs, Video).
+- **Unfinished** and **Finished** split the list by state.
+- **Grabber projects** shows files found by the Grabber. **Queues** shows what each queue holds.
+Close the panel with the small **x**; bring it back with **View > Show categories**.
+== The download list
+- **File Name**, **Size**, **Status** (percent done, Complete, Error...), **Time left**, **Transfer rate** (speed), **Last Try Date** and **Description**.
+- **Q** shows the queue a file belongs to (1 = main queue, 2 = synchronization queue).
+- Click a column title to sort by it; click again to reverse.
+- **Double-click** a finished file to see its properties; a running one to show its progress window; a stopped one to resume it.
+- **Right-click** a file for everything you can do with it: open, open folder, move or rename, redownload, refresh the address, add to a queue, verify the checksum, properties.
+== The status bar
+The bottom line tells you what is happening ("Downloading 2 file(s)") and, on the right, the total speed and whether the speed limiter is on.
+
+= Ways to add downloads | add
+== 1. Copy a link (automatic)
+Copy any link to a file and Download Craft offers to download it. Turn this off in **Options > General** if you don't want it.
+== 2. Add URL
+Toolbar **Add URL** (Ctrl+N). Tick **Use authorization** when the site needs a user name and password.
+== 3. From your browser
+With the browser extension installed, clicking a download link in Chrome, Edge or Firefox opens Download Craft's window instead of the browser's own download. See the chapter **Catching downloads from your browser**.
+== 4. Batch download (many similar files)
+Use **Batch** when files are numbered, like `photo001.jpg` to `photo120.jpg`:
+1. Press **Batch**.
+2. Type the address with a `*` where the number goes: `https://example.com/photos/photo*.jpg`.
+3. Choose the numbers (from 1 to 120) and the **wildcard size** (3 makes 001, 002...).
+4. Press **Preview**, then **Add to queue**.
+The second tab, **List of addresses**, accepts any list of links, one per line. **Tasks > Add batch download from clipboard** fills it from copied text.
+@ practice:batch | Try it: add a list of practice files | opens the Batch window
+== 5. Grabber (every file on a page)
+See the chapter **Grabbing all files from a website**.
+== 6. Import a list
+**Tasks > Import download links** reads a text file with one address per line. **Tasks > Export download links** saves yours.
+== The Download File Info window
+- **Category** decides the folder. Tick **Remember this path** to always use a folder you chose for that category.
+- **Save As** - the folder and file name. Press **...** to pick another place.
+- **Description** - your own note, shown in the list.
+- **Expected checksum** - enter it in Properties after adding the download; see **Safety: virus check and checksums**.
+- **Start Download** begins now. **Download Later** puts the file in a queue (choose which).
+
+= Watching a download | Programs
+== The progress window
+It opens when a download starts (turn that off in **Options > General**). It shows:
+- **Status**, **File size**, **Downloaded** (with percent), **Transfer rate**, **Time left**.
+- **Resume capability** - **Yes** means the server lets the download continue after a pause. **No** means a paused download must start again from the beginning.
+- **Show details** shows each connection: the bar marks where each part starts (red lines) and how much of it is done (blue), and the table shows what every connection is doing.
+== Pause, resume, cancel
+- **Pause** stops the download and keeps everything downloaded so far. Press **Resume** (same button) to continue.
+- **Cancel** closes the window and pauses the download; it stays in the list.
+- Closing the progress window does not stop the download. Double-click it in the list to see the window again.
+== Speed limiter for one download
+On the **Speed Limiter** tab, tick **Use speed limiter** and enter the most KB per second it may use, so other programs or video calls stay smooth. There is also a limiter for all downloads: **Downloads > Speed Limiter**.
+== When a link stops working
+Some sites give links that expire after a while. Right-click the download, choose **Refresh download address**, and paste a fresh link to the same file (copy it again from the website). The download continues where it stopped.
+
+= When a download finishes | folder_done
+The **Download complete** window offers:
+- **Open** - open the file with its usual program. **Open with...** - choose the program.
+- **Open folder** - show the file in File Explorer.
+- **Verify checksum** - prove the file is intact (see **Safety**).
+- **Virus check** and **Checksum** lines tell you what the automatic checks found.
+Tick **Don't show this dialog again** if you prefer silence; a Windows notification and a sound still tell you (both can be turned off in **Options > General**).
+== Where are my files?
+Normally in your **Downloads** folder, inside a folder for each type: `Downloads\Compressed`, `Downloads\Documents`, `Downloads\Images`, `Downloads\Music`, `Downloads\Programs` and `Downloads\Video`. Change it in **Options > Save To**.
+@ open_downloads | Open my Downloads folder |
+
+= Catching downloads from your browser | grabber
+The Download Craft extension connects your browser to the app. Once it is added:
+- Clicking a download link sends it to Download Craft automatically (before the browser saves anything).
+- Right-clicking a link, picture or video shows **Download with Download Craft**.
+- Right-clicking a page shows **Download all links with Download Craft**.
+- Videos get a **Download this video** button (see **Downloading videos**).
+- Your login for the site comes along, so downloads that need you signed in work.
+== Adding the extension to Chrome or Edge
+1. In Download Craft choose **Tasks > Browser integration**.
+2. Press **Open the extensions page** (or type `chrome://extensions` / `edge://extensions` in the address bar).
+3. Turn on **Developer mode**.
+4. Press **Load unpacked** and choose the folder shown in the Browser integration window (**Copy folder path** helps).
+5. Pin the Download Craft button next to the address bar.
+@ browser | Open Browser integration | steps for Chrome, Edge and Firefox
+== Firefox
+In Firefox type `about:debugging`, choose **This Firefox**, press **Load Temporary Add-on** and open `manifest.json` from the Firefox folder shown in the Browser integration window.
+! Firefox removes add-ons loaded this way when it closes. Load it again after restarting Firefox (a signed version that stays installed is on the roadmap).
+== The extension's button
+Click the Download Craft button in the browser's toolbar to see whether the app is connected, the videos found on the current page, and two settings:
+- **Catch downloads automatically** - turn it off to let the browser download files itself for a while.
+- **Ignore files smaller than ... KB** - small files stay in the browser.
+> Download Craft must be running (it can sit in the tray) for the browser to hand downloads over. If it isn't, the browser simply downloads the file itself.
+
+= Downloading videos | Video
+== Videos on web pages
+1. Play the video for a few seconds.
+2. A blue **Download this video** button appears at the top-right of the video. Click it.
+3. If the page has several videos, pick one from the little menu.
+4. Download Craft opens the **Download video** window.
+The browser's Download Craft button also lists the videos found on the page, and its badge shows how many.
+== Subtitles
+When an HLS video offers subtitles, choose one language in **Subtitles**, or leave **None**. Continuous on-demand WebVTT tracks are supported. The caption pieces pause and resume with the video, and are saved as a separate UTF-8 **.vtt** file beside it; ffmpeg is not required. Open that file in your video player to enable captions. **Properties** shows its saved path. Existing caption files are preserved. DASH text tracks, embedded captions, TTML and subtitle discontinuities are not supported in this increment.
+== Choosing the quality
+Most sites stream videos in many small pieces and several qualities. The **Download video** window lists them with **Resolution**, **Bit rate** and **Estimated size**: pick one, choose the **Audio** (language) if there is a choice, check **Save As** and press **Start Download**. The pieces are downloaded over many connections at once and joined into one MP4 file.
+@ practice:stream | Try it: a public test video stream | Big Buck Bunny, choose any quality
+== Good to know
+- **ffmpeg** (a free video tool) is used when it is installed, to save MP4 files and join separate picture and sound. Without it, most videos are still joined; some are saved as `.ts`, which VLC and most players open. See **Options > Video and safety**.
+- Videos protected against copying (DRM), such as on Netflix or Disney+, and live broadcasts are not downloaded. Access restrictions remain in place.
+== YouTube from the player button
+Reload extension 1.5.0, refresh the YouTube page, and keep the desktop app open. Click the existing **Download this video** button, wait for **Finding available formats…**, and choose a video quality (MKV with sound) or **MP3 audio**. You do not need to copy a link. Mix and playlist parameters are removed: this button queues only the current video, including after changing videos in the same tab.
+The JavaScript runtime is included. On first use, the app prepares yt-dlp and FFmpeg automatically from their upstream releases and checks their SHA256 manifests. Allow HTTPS access to GitHub; this may take several minutes. An unavailable/private, protected or restricted video shows a specific error. Cancel in the status window stops the job and its conversion, removes its temporary files and keeps finished files. Retrying a YouTube job starts it again.
+! Only download videos you have the right to keep: your own, freely licensed ones, or ones the site allows you to download.
+
+= Queues and the Scheduler | queue
+A queue is a waiting line: files in it are downloaded one after another (or a few at a time), so they don't fight for your connection.
+== Putting files in a queue
+- In the Download File Info window press **Download Later** and choose a queue.
+- Or right-click files in the list and choose **Add to queue**.
+- **Start Queue** on the toolbar starts the selected queue; **Stop Queue** stops it.
+== The Scheduler
+Press **Scheduler** on the toolbar. Choose a queue on the left, then on the **Schedule** tab:
+- **Start download at** - the time the queue starts by itself. Choose **One-time** or **Daily** (and which days).
+- **Stop download at** - for example to stop before you start working in the morning.
+- **Download N files at the same time**.
+- **When done** - do nothing, close Download Craft, or turn off the computer (Windows waits 60 seconds; run `shutdown /a` to cancel).
+The **Files in the queue** tab shows what's waiting; use **Move up** / **Move down** to change the order. **New queue** creates another queue.
+> Typical use: add large files during the day with **Download Later**, and let the queue start at night when nobody needs the internet.
+@ scheduler | Open the Scheduler |
+
+= Keeping files up to date (Synchronization) | folder_unfinished
+The **Synchronization queue** watches files that change on their website, such as a price list, a timetable, or a program's latest installer.
+1. Download the file once, putting it in the **Synchronization queue** (Download Later > Synchronization queue, or right-click > Add to queue).
+2. In the **Scheduler**, choose **Synchronization queue** and tick **Check finished files on their websites every 24 hours** (any number of hours).
+3. Download Craft asks the website whether each file changed (its size, date or version tag). If it did, the new version is downloaded over the old one.
+Press **Check now** to check immediately. The **Files in the queue** tab shows each file's **Last check** result, such as "Up to date" or "New version found".
+
+= FTP downloads | Compressed
+**FTP** is an older way of sharing files that many universities, companies and software projects still use. FTP addresses start with `ftp://` instead of `https://`.
+Download Craft treats FTP like any other download: it uses several connections at once, shows the progress, and can pause and resume.
+== Try it now (safe and free)
+The GNU project shares its free software on a public FTP server. This button downloads a small program package (about 1 MB):
+@ practice:ftp | Try it: download from a public FTP server | ftp.gnu.org, 994 KB
+Or do it by hand:
+1. Press **Add URL**.
+2. Paste `ftp://ftp.gnu.org/gnu/hello/hello-2.12.tar.gz` and press **OK**.
+3. The Download File Info window shows the size and **resume supported**. Press **Start Download**.
+4. When it finishes, the file is in `Downloads\Compressed`.
+> To check it arrived intact, add the file with **Download Later**, then paste this SHA-256 in **Properties > Expected checksum** before resuming: `cf04af86dc085268c5f4470fbae49b18afbc221b78096aab842d934a76bad0ab`. The practice button above does that for you.
+== FTP servers that need a login
+Put the user name and password in the address: `ftp://username:password@ftp.example.com/folder/file.zip`. Ask the server's owner for these details. Without them, Download Craft logs in as a guest ("anonymous"), which public servers accept.
+== If an FTP download doesn't start
+- Some networks (offices, some Wi-Fi) block FTP. Try another network, or ask your administrator.
+- **FTP server: 550** means the file isn't there, or you may not read it; check the address.
+- FTP works through a SOCKS5 proxy but not through an HTTP proxy (see **Proxy and network settings**).
+
+= Grabbing all files from a website | grabber
+The **Grabber** reads a web page and lists every file of the types you choose, such as all PDFs in a course page or all pictures in a gallery.
+1. Press **Grabber** on the toolbar.
+2. Paste the page's address into **Start page address**.
+3. In **File types**, keep or change the list (for example `pdf docx pptx`).
+4. Tick **Also explore pages linked from the start page** to look one level deeper on the same site.
+5. Press **Grab**. Untick what you don't want, then press **Download checked**.
+The files go into the main queue, which starts at once; they are also listed under **Grabber projects**.
+> In the browser, right-click a page and choose **Download all links with Download Craft** for the same thing on the page you're looking at.
+
+= Safety: virus check and checksums | Documents
+== Virus check
+When **Options > Video and safety > Scan downloaded files with Windows Defender** is enabled, files with risky extensions are scanned after downloading. The completion window and Properties show the scanner result. Keep Windows Defender updated; a failed or unavailable scan is not a clean result.
+== Check a file after downloading
+1. Select a completed file and choose **File > Verify checksum** or use the completion window's checksum button.
+2. Wait for MD5, SHA-1 and SHA-256 to be calculated.
+3. Paste the publisher's checksum into **Compare with**. Read the match/mismatch result. **Copy SHA-256** copies the calculated value.
+== Verify a supplied checksum automatically
+1. Add the file using **Download Later** so it remains stopped.
+2. Open **Properties**, paste its checksum into **Expected checksum**, then press **OK**.
+3. Enable **Verify supplied checksums after download** in **Options > Video and safety**, then resume the file.
+The expected-checksum field accepts MD5, SHA-1, SHA-256 or SHA-512. Practice buttons can supply the expected value for you.
+@ practice:checksum | Try it: a download with a checksum check | a 30 MB test video
+! If a checksum does not match, do not open the file. Verify the source and download it again. A checksum only establishes a match to the supplied value; it does not prove a file is safe.
+
+= Proxy and network settings | Programs
+A proxy is a server your connection passes through. Most people can keep the Windows default.
+1. Open **Options > Connection**.
+2. Select **Use the Windows proxy settings**, **No proxy**, **HTTP proxy** or **SOCKS5 proxy**.
+3. For a manual proxy, enter its **Address** and **Port**, then press **OK**.
+4. Try a download. If it fails, review the address and port or restore the Windows setting.
+Loopback addresses stay direct. FTP supports SOCKS5, but not HTTP proxying. Manual proxy login and a custom bypass list are not exposed in this native version; ask your network administrator about a suitable Windows proxy configuration.
+@ options:Proxy | Open Connection and proxy settings |
+
+= Getting the best speed | resume
+- **Automatic connections** (on by default): the engine starts at 8 connections and adjusts within its automatic range or the maximum you choose. When more stop helping, or the server says it is busy, it settles on the best number. The progress window's **Connections** line shows what it chose and why.
+- Turn this off in **Options > Connection** to always use exactly the number you set (up to 32).
+- New connections to the same website reuse the previous secure session, so they start faster.
+- More connections help most when the server limits the speed of each connection, which many do. If your internet line is already full with one connection, more won't make it faster.
+- **Resume capability: No** means that server sends the file over one connection only.
+- Several downloads at once share your line. Queues ("Download N files at the same time") keep the total sensible.
+- Use the **speed limiter** (Downloads > Speed Limiter) when you need bandwidth for other things.
+> Compare: download the same large file with 1 connection and then with 8 (Options > Connection). On servers that limit each connection, 8 can be several times faster.
+
+= Tray, floating window and starting with Windows | app_logo
+== The tray icon
+With the tray option enabled, closing the main window keeps Download Craft running in the **notification area** (next to the clock), so downloads continue. Double-click the icon to open the window again; right-click it for a menu with **Exit**. To quit for real, use **Tasks > Exit** or the tray menu's **Exit**.
+== Floating speed window
+**View > Floating speed window** shows a small always-on-top box with the total speed and progress. Drag it anywhere; double-click it to open Download Craft; right-click it for a menu.
+== Install, shortcuts and start with Windows
+**Tasks > Install shortcuts** adds a Start menu shortcut, a desktop shortcut, and (if you like) starts Download Craft quietly in the tray when Windows starts.
+@ install | Open the Install window |
+== Notifications and sounds
+A Windows notification and a short sound tell you when a download finishes. Turn them off in **Options > General**.
+
+= History, dark look and languages | history
+== Download history
+**Downloads > Download history** (Ctrl+H, or **History** on the toolbar) remembers every finished download, even after you remove it from the list.
+- **Downloads** tab: search by name, address or description; choose a period (today, last 7 or 30 days) and a type. Open the file or its folder, download it again, copy its address, or remove it from the history (the file itself is never deleted).
+- **Statistics** tab: how much you downloaded today, this week, this month and in total; your average speed, fastest download and largest file; a chart of the last 14 days; and which types and websites you download from most.
+Turn the history off in **Options > Video and safety**.
+@ history | Open the download history |
+== Dark look
+Use **View > Theme** or **Options > Appearance** to choose **Light**, **Dark** or **System**. Changes apply immediately to open windows.
+== Languages
+Use **View > Language** or **Options > Appearance** to choose English or Arabic. Menus, ribbon, categories, all configuration tabs and all 21 guide chapters update without restarting. Arabic guide reading, search and HTML export use right-to-left layout. URLs, paths and hashes retain their normal direction. Some detailed engine/tool messages may still use English.
+== Secure websites
+The native Windows networking stack checks HTTPS certificates. Expired, mismatched or untrusted certificates may prevent a download; verify the address and your computer's date and consult your network administrator.
+
+= All settings explained | Documents
+1. Press **Options** on the ribbon.
+2. Choose one of the five tabs below and change the settings you need.
+3. Press **OK** to save and apply, or **Cancel** to leave your changes.
+== General
+Clipboard link detection; progress and completion windows; keeping the app in the tray; completion notifications and sound.
+== Connection
+Maximum connections (1–32), automatic connection selection, the global speed limit in KB/sec, and Windows/direct/HTTP/SOCKS5 proxy settings, host and port.
+== Save To
+Default folder, separate category folders and clearing remembered category paths. Clearing remembered paths happens immediately and does not delete files.
+== Appearance
+Light, Dark or System theme; English or Arabic; floating speed window. Language changes refresh open windows and menus. Arabic reads right to left; addresses, paths and hashes retain their normal direction.
+== Video and safety
+Browser video button, MP4 conversion, use of ffmpeg and its optional path, supplied-checksum verification, Windows Defender scanning and download history. Leave the ffmpeg path blank to locate it automatically.
+== Other controls
+**View > Show categories** and **View > Toolbar** hide/show the panels. **View > Arrange downloads by** sorts the list; repeat a choice to reverse order. Startup and shortcuts are in **Tasks > Install shortcuts**. File categories use built-in extension rules.
+@ options:General | Open Options |
+
+= Keyboard and mouse shortcuts | Documents
+== Main window
+F1 — open the User Guide (also available in native tool windows).
+Ctrl+N — add a URL.
+Ctrl+F — find the next download by name, address or description in the current category.
+Ctrl+H — open download history.
+== Download list (when the list has focus)
+Ctrl+A — select all visible downloads.
+Delete — remove selected downloads after a confirmation; deleting files is optional.
+Enter or double-click — properties for a completed file, progress for a running file, resume for a stopped file.
+Right-click or the Windows context-menu key — download actions, queues, open with, move/rename and checksum.
+== Tool windows
+Esc — close the current guide or dialog.
+Enter — activate the default button, where provided.
+Alt+F4 — close a window. Closing the main window may keep downloads running in the tray; **Tasks > Exit** exits completely.
+== Find a download
+1. Select a category, then press Ctrl+F.
+2. Type part of a name, address or description.
+3. Press **Find next** repeatedly to cycle matches. Use **All Downloads** to search the whole list.
+== Move or rename a download
+1. Stop the download and its queue.
+2. Select it and choose **File > Move/Rename** (also in the right-click menu).
+3. Enter the full destination path and press **OK**. Existing files are never overwritten. A partial file retains its downloaded ranges; streaming videos must finish before being moved.
+
+= Practice downloads (try every feature) | Music
+These test files are free, safe and made for testing. Each button opens the usual window, so you also learn the steps.
+@ practice:image | Picture from NASA (1.8 MB) | public domain
+@ practice:video_file | Video file, 30 MB, with a checksum check | Big Buck Bunny test clip
+@ practice:ftp | FTP download from ftp.gnu.org (1 MB) | with a checksum check
+@ practice:stream | Streaming video - choose the quality | Mux public test stream
+@ practice:batch | Batch: a list of six practice files | opens the Batch window
+@ practice:queue | Put all practice files in the queue and start it | watch the queue work
+== Things to try with them
+1. Start the 30 MB video and press **Pause** halfway; press **Resume** and see it continue.
+2. Open **Show details** in the progress window to watch the connections share the file.
+3. Download the same file with 1 and with 8 connections (Options > Connection) and compare the speed.
+4. Right-click a finished file and choose **Verify checksum**.
+5. Add the FTP file to the **Synchronization queue** and press **Check now** in the Scheduler.
+
+= Troubleshooting and questions | folder
+== The download stays at "Connecting..."
+The server isn't answering. Check your internet connection, the address, and (in offices) **Options > Connection**. Download Craft keeps retrying for a while by itself.
+== "Resume capability: No"
+That server doesn't allow continuing. The file still downloads, but over one connection, and a pause means starting over.
+== Error 403 or 404
+403: the site refuses (the link may have expired, or need a login: catch it from the browser so your login comes along, or use **Refresh download address**). 404: the file isn't there.
+== The browser doesn't hand over downloads
+Make sure Download Craft is running (tray icon), the extension is added and **Catch downloads automatically** is on in its button. After updating Download Craft, press the reload icon of the extension in `chrome://extensions`.
+== "This video is protected (DRM)"
+The site protects the video against copying, and Download Craft respects that.
+== A site's secure address is refused
+Download Craft asks Windows to check certificates it can't confirm itself, as browsers do. If a site is still refused, its certificate really is expired, issued for another name, or not trusted: don't download from it unless you know why.
+== Where are the settings and the list stored?
+The installed app keeps settings and history in `%APPDATA%\DownloadCraft`. The portable ZIP uses a `Data` folder beside Download Craft.exe when `portable.flag` is present. Extract the whole ZIP to a writable folder; keep all runtime and extension files together. Downloads use your chosen folders (Windows Downloads by default); existing job paths need valid locations when moving between computers. Share the original ZIP, not a used Data folder: it can contain private links and cookies. The release installer and ZIP include .NET; the developer publish still uses the installed desktop runtime.
+@ roadmap | What's coming next (roadmap) |
+
+== Migration and supported product
+The C#/.NET Windows app is the only actively developed version. Existing ordinary Python file jobs import once. Legacy streaming-video jobs and their partial caches are not imported; finish them in the retiring app or add their original links again in C#. Keep legacy data until this is resolved.

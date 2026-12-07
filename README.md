@@ -1,0 +1,73 @@
+# Download Craft
+
+A fast, multi-connection download manager for Windows 10/11 (x64), written in C# / WinForms on .NET 11.
+
+![Download Craft main window](docs/screenshot.png)
+
+## Features
+
+- **Fast downloads** — up to 32 connections per file with dynamic splitting and connection reuse; pause, resume and refresh expired links.
+- **Organised** — categories (Compressed, Documents, Images, Music, Programs, Video), queues, scheduler, speed limiter, download history.
+- **Browser integration** — optional Chromium (Chrome/Edge) and Firefox extensions catch downloads, add "Download with Download Craft" to links and show a "Download this video" button.
+- **Video & media** — HLS/DASH streams over many connections with quality/audio choice, HLS WebVTT subtitles, YouTube single-video download (MKV or MP3).
+- **More sources** — FTP, MEGA public file links (decrypted and verified locally), site grabber, batch downloads, clipboard catching.
+- **Networks & safety** — proxies (HTTP/SOCKS5 with encrypted password), checksum checks, antivirus scan of finished files, synchronization queue.
+- **Comfort** — tray icon, floating speed window, notifications, light/dark theme, English and Arabic (right-to-left) interface with a built-in guide (F1).
+
+## Download
+
+Get the installer or the portable ZIP from the **[GitHub Releases](../../releases)** page. Both include a private .NET runtime, so nothing else needs to be installed. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+
+## Build from source
+
+Requirements: Windows 10/11 x64, the .NET 11 SDK (Windows Desktop), Python 3.12+.
+
+```
+python dotnet/tools/fetch_node.py      # once: downloads and verifies the bundled Node.js (YouTube feature)
+python dotnet/tools/build_native.py    # build and publish to dist/native-3.3.4
+python main.py                         # start the app
+python dotnet/tools/package_release.py # optional: build the Setup EXE and Portable ZIP
+```
+
+---
+
+## Release 3.3.4 details
+
+The active product is the native C# Windows application. Its approved appearance is unchanged.
+
+Ready-to-share Windows 10/11 x64 packages are built into [releases/3.3.4](releases/3.3.4/) (the EXE and ZIP are published as GitHub Release assets, not stored in git):
+
+- **Download-Craft-3.3.4-Setup-x64.exe** — installs for the current user, offers shortcuts and registers uninstall in Windows Settings.
+- **Download-Craft-3.3.4-Portable-x64.zip** — extract everything to a writable folder and open Download Craft.exe. Settings/history stay in Data beside the program.
+- **README.txt** — first use, privacy when sharing, browser/video setup and known limits.
+- **SHA256SUMS.txt** — checksums for the original distribution files.
+
+Both packages include a private .NET Windows Desktop runtime and original runtime notices. No Python, separate .NET installation or administrator rights are needed. Packages are unsigned. Share the original packages; a used portable Data folder can contain private URLs, cookies and credentials. Downloads use Windows Downloads by default; saved job paths remain tied to their original locations after moving a portable folder.
+
+The browser extensions are optional manual installs and are not published in browser stores. No controlled appearance/speed comparison with the named commercial manager has been performed.
+
+YouTube: reload extension **1.5.1**, refresh the YouTube tab and keep the desktop app open. Click the existing **Download this video** player button and choose a video quality (MKV with sound) or **MP3 audio**. First use shows tool setup and download progress. Cancel or Try again is available during lookup; closing the menu cancels it so the next click starts afresh. Connection stalls return a retry message. The current video's URL is read afresh; Mix/playlist parameters are removed. This action always queues one video. No link copying is needed. Live/upcoming, DRM, private and other access-restricted videos are not bypassed.
+
+Node.js 24.20.0 and its full upstream license are bundled under tools/youtube. On the first YouTube lookup, the app automatically obtains the official yt-dlp Windows executable (including its EJS scripts) and FFmpeg/FFprobe from the upstream yt-dlp GitHub releases, verifies SHA256 manifests and caches them in the profile's tools/youtube folder. This first setup requires HTTPS access to GitHub and may take several minutes. The packages therefore **are not offline-complete for YouTube** in this restricted build environment. Future cached-extractor updates require replacing tools or a new release. Generic HLS/DASH processing retains its existing optional FFmpeg configuration.
+
+Cancel in the download status window stops the YouTube extractor and FFmpeg child process, removes only that job's temporary directory, and keeps completed files. A paused/retried YouTube job starts again from the page URL. See VERIFICATION.md for the distinction between fixture checks and outstanding live YouTube/FFmpeg checks.
+
+MEGA public file links now download in the native engine with decryption, integrity verification and resume. After upgrading, **reload Download Craft Integration (1.5.1) at chrome://extensions, refresh the MEGA tab and keep the app running**. If the old extension points to a separate folder, load the new installed app's extension/chromium folder instead (Tasks > Browser integration shows it). Enable Catch downloads and use minimum size 0 for MEGA button interception. No extension yet? Follow [the release instructions](releases/3.3.4/README.txt). Add URL accepts a complete MEGA file link including its # key without an extension. Other blob/data downloads, MEGA folders and password-protected links remain unsupported.
+
+The installer detects the existing installation, shows Upgrade and preserves its location, user files and profile. Exit the app from its tray or Tasks menu before upgrading.
+
+## Developer commands
+
+- Build/publish preview: `python dotnet/tools/build_native.py`
+- Start preview: `python main.py` (dist/native-3.3.4)
+- Build distributions offline: `python dotnet/tools/package_release.py`
+- Test MEGA engine and browser handoff: `python dotnet/tools/test_mega.py`
+- Test YouTube button and native controlled fixtures: `python dotnet/tools/test_youtube.py --packaged`
+- Test final distributions: `python tests/release_test.py`
+- Clean known generated leftovers: `python dotnet/tools/clean_release.py`
+
+The package builder copies the exact .NET runtime versions required by the published runtimeconfig from the installed SDK's shared runtime folders. It configures the apphost to look only in the bundled runtime folder; it does not modify system-wide .NET. Setup uses the .NET Framework compiler included with Windows and embeds a clean, manifest-listed payload.
+
+Source/test tooling and retained classic migration sources are excluded from releases. Existing legacy streaming jobs and their data must be retained until completed or re-added; see MIGRATION_GAPS.md. See VERIFICATION.md for the actual checked scope.
+
+MEGA transfer quota: Download Craft pauses all connections and keeps saved progress when MEGA reports a quota limit. This service limit cannot be bypassed by the app. Wait until MEGA allows transfers again, then choose Resume; a reset time is not guessed.

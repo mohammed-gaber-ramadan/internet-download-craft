@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup>
+    <Compile Remove="obj\**\*.cs;obj-verified\**\*.cs;bin\**\*.cs;bin-verified\**\*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <RestoreConfigFile>$(MSBuildThisFileDirectory)NuGet.Config</RestoreConfigFile>
+    <NodeReuse>false</NodeReuse>
+    <BaseIntermediateOutputPath>obj-verified/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin-verified/</BaseOutputPath>
+    <!-- WinForms uses the installed desktop targeting pack, not a UWP SDK. -->
+    <TargetPlatformVersion>7.0</TargetPlatformVersion>
+    <TargetPlatformMoniker>Windows,Version=7.0</TargetPlatformMoniker>
+    <TargetPlatformDisplayName>Windows</TargetPlatformDisplayName>
+    <TargetPlatformSdkPath>$(MSBuildThisFileDirectory)</TargetPlatformSdkPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj-verified/**;bin-verified/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

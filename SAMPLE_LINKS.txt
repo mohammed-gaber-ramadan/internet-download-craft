@@ -1,0 +1,16 @@
+Free sample files for testing Download Craft
+(copy a link while the app is open and it offers to download it,
+or use Tasks > Sample downloads for testing)
+
+Images
+https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~orig.png
+https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~orig.jpg
+https://images.unsplash.com/photo-1506744038136-46273834b3fb?fm=jpg&q=90&w=6000
+
+Videos
+https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4
+https://test-videos.co.uk/vids/jellyfish/mp4/h264/1080/Jellyfish_1080_10s_30MB.mp4
+https://test-videos.co.uk/vids/sintel/mp4/h264/1080/Sintel_1080_10s_30MB.mp4
+
+Sources: NASA image library (public domain), Unsplash (free licence),
+test-videos.co.uk (clips of the Blender open movies, Creative Commons).

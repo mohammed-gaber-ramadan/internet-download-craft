@@ -1,0 +1,31 @@
+# Build output (recreated by dotnet/tools/build_native.py and package_release.py)
+.build-profile/
+dist/
+bin/
+obj/
+bin-verified/
+obj-verified/
+*.user
+.vs/
+
+# Release packages are uploaded as GitHub Release assets, not committed.
+# The small text files beside them (README, checksums, release.json) stay in git.
+releases/**/*.exe
+releases/**/*.zip
+
+# Bundled Node.js runtime (93 MB). Fetch it with: python dotnet/tools/fetch_node.py
+tools/youtube/node.exe
+
+# Local test screenshots and scratch output
+shots/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Editor / OS noise
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
+*.log

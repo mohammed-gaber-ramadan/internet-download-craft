@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px "Segoe UI", system-ui, sans-serif; margin: 0; width: 320px; color: #1b2533; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+           background: linear-gradient(#f7f9fc, #dde5f0); border-bottom: 1px solid #a9b6c8; }
+  header img { width: 32px; height: 32px; }
+  header b { font-size: 14px; }
+  main { padding: 12px 14px; }
+  .status { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #999; }
+  .on .dot { background: #2fb42a; } .off .dot { background: #c81e14; }
+  label { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  input[type=number] { width: 70px; }
+  h4 { margin: 14px 0 6px; font-size: 12px; color: #0b57c9; }
+  .media { display: flex; flex-direction: column; gap: 6px; }
+  .media button { text-align: left; font: 12px "Segoe UI", sans-serif; padding: 6px 8px; border: 1px solid #9cc0ea;
+                  background: #f1f7ff; border-radius: 4px; cursor: pointer; overflow: hidden; text-overflow: ellipsis;
+                  white-space: nowrap; }
+  .media button:hover { background: #e1eefc; }
+  .none { color: #5a6678; font-size: 12px; }
+  .hint { color: #5a6678; font-size: 12px; margin-top: 10px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><img src="icons/icon48.png" alt=""><b>Download Craft</b></header>
+<main>
+  <div class="status" id="status"><span class="dot"></span><span id="stext">Checking...</span></div>
+  <h4>Videos on this page</h4>
+  <div class="media" id="media"><span class="none">Looking...</span></div>
+  <h4>Settings</h4>
+  <label><input type="checkbox" id="catch"> Catch downloads automatically</label>
+  <label>Ignore files smaller than <input type="number" id="min" min="0" step="100"> KB</label>
+  <div class="hint">Right-click any link, picture or video and choose
+    <b>Download with Download Craft</b>.<br>
+    Turn catching off to let the browser download files itself.</div>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

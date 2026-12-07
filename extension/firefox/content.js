@@ -1,0 +1,249 @@
+// Download Craft: a "Download this video" button on videos while they play or under the mouse.
+(() => {
+  "use strict";
+  if (window.__downloadCraftButton) return;
+  window.__downloadCraftButton = true;
+  const api = globalThis.browser ?? globalThis.chrome;
+  let host = null, root = null, btn = null, menu = null, current = null, hideTimer = null, enabled = null;
+  let lookup = 0, page = location.href, finding = false, lookupJob = null;
+  let lookupStatus = "Finding available formats…";
+  function cancelLookup() {
+    if (lookupJob) { void ask({type:"youtube-cancel", ...lookupJob}); lookupJob = null; }
+  }
+  function stopLookup() { lookup++; finding = false; cancelLookup(); }
+  function youtubePage() {
+    return /^(www\.|m\.|music\.)?youtube\.com$/.test(location.hostname) || location.hostname === "youtu.be";
+  }
+  function notice(text) {
+    menu.innerHTML = "";
+    const n = document.createElement("span"); n.className = "n"; n.textContent = text;
+    menu.appendChild(n); menu.style.display = "block"; clearTimeout(hideTimer);
+  }
+  function menuAction(label, action) {
+    const a = document.createElement("button"); a.className = "i"; a.textContent = label;
+    a.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); action(e); });
+    menu.appendChild(a);
+  }
+  function retryNotice(text) { notice(text); menuAction("Try again", onClick); }
+  function showLookup() {
+    notice(lookupStatus);
+    menuAction("Cancel", () => { stopLookup(); retryNotice("YouTube lookup cancelled."); });
+    menuAction("Try again", (e) => { stopLookup(); void onClick(e); });
+  }
+  function navigated() {
+    if (page === location.href) return;
+    page = location.href; lookup++; finding = false; dismissed = new WeakSet(); cancelLookup();
+    if (menu) { menu.innerHTML = ""; menu.style.display = "none"; }
+  }
+  // YouTube reuses the same video element. Invalidate menus and in-flight results on SPA changes.
+  document.addEventListener("yt-navigate-start", () => { lookup++; finding = false; cancelLookup(); if (menu) menu.style.display = "none"; });
+  document.addEventListener("yt-navigate-finish", navigated);
+  addEventListener("popstate", navigated);
+  setInterval(navigated, 500);
+  addEventListener("pagehide", cancelLookup);
+
+  function ask(msg) {
+    return new Promise((res) => {
+      // A lost extension callback must never leave the button permanently busy.
+      let expired = false;
+      const timer = setTimeout(() => { expired = true; res(null); }, 15000);
+      const done = r => {
+        clearTimeout(timer);
+        if (expired && msg.type === "youtube-formats" && r?.pending)
+          void ask({type:"youtube-cancel", url:msg.url, job:r.job});
+        res(r);
+      };
+      try {
+        if (globalThis.browser) {                       // Firefox: promises
+          globalThis.browser.runtime.sendMessage(msg).then(done, () => done(null));
+        } else {                                        // Chrome / Edge: callback
+          chrome.runtime.sendMessage(msg, (r) => { void chrome.runtime.lastError; done(r); });
+        }
+      } catch (e) { done(null); }
+    });
+  }
+
+  async function isEnabled() {
+    if (enabled === null) {
+      const r = await ask({ type: "button-enabled" });
+      enabled = !!(r && r.show);
+      setTimeout(() => { enabled = null; }, 30000);
+    }
+    return enabled;
+  }
+
+  function build() {
+    if (host) return;
+    host = document.createElement("div");
+    host.style.cssText = "position:fixed;z-index:2147483647;top:0;left:0;display:none;";
+    root = host.attachShadow({ mode: "closed" });
+    root.innerHTML = `<style>
+      .b{all:initial;display:flex;align-items:center;gap:6px;cursor:pointer;font:600 12px "Segoe UI",system-ui,sans-serif;
+         color:#fff;background:linear-gradient(#3d93f5,#155bc4);border:1px solid #0d3f86;border-radius:14px;
+         padding:5px 12px 5px 8px;box-shadow:0 2px 6px rgba(0,0,0,.35);user-select:none;white-space:nowrap}
+      .b:hover{background:linear-gradient(#56a4ff,#1a66d6)}
+      .x{all:initial;cursor:pointer;color:#fff;font:700 11px "Segoe UI",sans-serif;margin-left:4px;opacity:.75}
+      .m{all:initial;display:none;position:absolute;top:32px;right:0;min-width:260px;background:#fff;color:#1b2533;
+         border:1px solid #a9b6c8;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);font:12px "Segoe UI",sans-serif;
+         padding:4px 0}
+      .i{display:block;padding:7px 12px;cursor:pointer;white-space:nowrap}
+      button.i{background:none;border:0;width:100%;text-align:left;color:inherit;font:inherit}
+      .i:hover{background:#e1eefc}
+      .n{display:block;padding:8px 12px;color:#5a6678;white-space:normal;max-width:280px}
+    </style>
+    <div style="position:relative">
+      <div class="b" id="b"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="3"
+        fill="#fff" opacity=".25"/><path d="M6.5 3h3v4.5H12L8 11.5 4 7.5h2.5z" fill="#fff"/><rect x="3.5" y="12.5" width="9" height="1.6"
+        rx=".8" fill="#7fe07a"/></svg>Download this video<span class="x" id="x" title="Hide">&#x2715;</span></div>
+      <div class="m" id="m"></div>
+    </div>`;
+    btn = root.getElementById("b");
+    menu = root.getElementById("m");
+    btn.addEventListener("click", onClick);
+    root.getElementById("x").addEventListener("click", (e) => { e.stopPropagation(); hide(true); });
+    (document.fullscreenElement || document.documentElement).appendChild(host);
+  }
+
+  let dismissed = new WeakSet();
+  function hide(forGood) {
+    if (forGood) stopLookup();
+    if (!host) return;
+    host.style.display = "none";
+    menu.style.display = "none";
+    if (forGood && current) dismissed.add(current);
+  }
+
+  function place() {
+    if (!current || !current.isConnected || dismissed.has(current)) { hide(); return; }
+    const r = current.getBoundingClientRect();
+    if (r.width < 200 || r.height < 110 || r.bottom < 30 || r.top > innerHeight - 30) { hide(); return; }
+    build();
+    host.style.display = "block";
+    const w = host.offsetWidth || 170;
+    host.style.left = Math.max(4, Math.min(innerWidth - w - 8, r.right - w - 10)) + "px";
+    host.style.top = Math.max(4, r.top + 10) + "px";
+  }
+
+  function poke(video) {
+    current = video;
+    isEnabled().then((on) => {
+      if (!on) return;
+      place();
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => { if (menu && menu.style.display !== "block") hide(); }, 4000);
+    });
+  }
+
+  function videoAt(x, y) {
+    for (const el of document.elementsFromPoint(x, y)) if (el instanceof HTMLVideoElement) return el;
+    return null;
+  }
+
+  async function onClick(e) {
+    e.stopPropagation();
+    e.preventDefault();
+    navigated();
+    if (youtubePage()) {
+      if (finding) { showLookup(); return; }
+      finding = true;
+      const request = ++lookup, url = location.href;
+      lookupStatus = "Finding available formats…";
+      showLookup();
+      try {
+      let r = await ask({ type: "youtube-formats", url });
+      let pendingJob = null;
+      const deadline = Date.now() + 500000;
+      // Each message/HTTP response is short, avoiding Chromium service-worker lifetime limits.
+      while (r?.pending && request === lookup && location.href === url && Date.now() < deadline) {
+        lookupJob = pendingJob = {url, job:r.job, request};
+        lookupStatus = r.status || "Finding available formats…";
+        if (menu.style.display === "block") showLookup();
+        await new Promise(resolve => setTimeout(resolve, 750));
+        if (request !== lookup || location.href !== url) break;
+        r = await ask({type:"youtube-result", ...pendingJob});
+      }
+      if (r?.pending) {
+        void ask({type:"youtube-cancel", url, job:r.job});
+        if (request === lookup && location.href === url) retryNotice("YouTube format lookup timed out.");
+      }
+      if (lookupJob?.request === request) lookupJob = null;
+      if (request !== lookup || location.href !== url) { return; }
+      finding = false;
+      if (r?.pending) return;
+      if (!r?.ok) {
+        if (pendingJob) void ask({type:"youtube-cancel", ...pendingJob});
+        retryNotice(r?.error || "Download Craft is disconnected. Open the desktop app and try again."); return;
+      }
+      if (!r.items?.length) { retryNotice("No downloadable formats were returned for this video."); return; }
+      menu.innerHTML = "";
+      for (const item of r.items || []) {
+        const a = document.createElement("span"); a.className = "i"; a.textContent = item.label;
+        a.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          if (location.href !== url || request !== lookup) { notice("The video changed. Click Download this video again."); return; }
+          notice("Adding to Download Craft…");
+          const sent = await ask({ type: "youtube-download", url: r.url, token: r.token, choice: item.id });
+          if (request !== lookup || location.href !== url) return;
+          notice(sent?.ok ? "Added to Download Craft queue." : sent?.error || "The desktop connection was lost. Try again.");
+        });
+        menu.appendChild(a);
+      }
+      menu.style.display = "block";
+      } catch {
+        if (request === lookup && location.href === url) {
+          cancelLookup(); retryNotice("Could not load video formats. Please try again.");
+        }
+      } finally { if (request === lookup) finding = false; }
+      return;
+    }
+    const r = await ask({ type: "media-list" });
+    const items = (r && r.items) || [];
+    const src = current && (current.currentSrc || current.src);
+    if (src && /^https?:/i.test(src) && !items.some((i) => i.url === src)) {
+      items.push({ url: src, kind: "file", label: "This video file" });
+    }
+    if (items.length === 1) { send(items[0]); return; }
+    menu.innerHTML = "";
+    if (!items.length) {
+      const n = document.createElement("span");
+      n.className = "n";
+      n.textContent = "No downloadable video found yet. Play the video for a few seconds and try again. " +
+                      "Protected videos can't be downloaded.";
+      menu.appendChild(n);
+    }
+    for (const it of items) {
+      const a = document.createElement("span");
+      a.className = "i";
+      a.textContent = it.label;
+      a.addEventListener("click", (ev) => { ev.stopPropagation(); send(it); });
+      menu.appendChild(a);
+    }
+    menu.style.display = "block";
+    clearTimeout(hideTimer);
+  }
+
+  async function send(item) {
+    menu.style.display = "none";
+    const r = await ask({ type: "media-download", url: item.url });
+    btn.firstChild.nextSibling.textContent = r && r.ok ? "Sent to Download Craft" : "Download Craft is not running";
+    setTimeout(() => { if (btn) btn.firstChild.nextSibling.textContent = "Download this video"; hide(); }, 2500);
+  }
+
+  document.addEventListener("play", (e) => { if (e.target instanceof HTMLVideoElement) poke(e.target); }, true);
+  document.addEventListener("mousemove", (e) => {
+    if (host && e.composedPath().includes(host)) { clearTimeout(hideTimer); return; }
+    const v = videoAt(e.clientX, e.clientY);
+    if (v) poke(v);
+  }, { passive: true, capture: true });
+  addEventListener("scroll", () => { if (host && host.style.display === "block") place(); }, { passive: true, capture: true });
+  addEventListener("resize", () => { if (host && host.style.display === "block") place(); }, { passive: true });
+  document.addEventListener("fullscreenchange", () => {
+    if (host) { (document.fullscreenElement || document.documentElement).appendChild(host); place(); }
+  });
+  document.addEventListener("click", (e) => {
+    if (menu && !e.composedPath().includes(host)) {
+      if (finding) stopLookup();
+      menu.style.display = "none";
+    }
+  }, true);
+})();

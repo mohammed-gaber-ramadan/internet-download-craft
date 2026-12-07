@@ -1,0 +1,24 @@
+{
+  "version": "3.3.3",
+  "platform": "Windows 10/11 x64",
+  "runtime": {
+    "Microsoft.NETCore.App": "11.0.0",
+    "Microsoft.WindowsDesktop.App": "11.0.0"
+  },
+  "runtime_lookup": "app-relative only",
+  "files": [
+    {
+      "name": "Download-Craft-3.3.3-Setup-x64.exe",
+      "bytes": 79935488
+    },
+    {
+      "name": "Download-Craft-3.3.3-Portable-x64.zip",
+      "bytes": 79501360
+    },
+    {
+      "name": "README.txt",
+      "bytes": 4488
+    }
+  ],
+  "signed": false
+}
