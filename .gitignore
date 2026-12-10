@@ -29,3 +29,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 *.log
+
+# Test copies shared for manual checks before a release
+test-builds/

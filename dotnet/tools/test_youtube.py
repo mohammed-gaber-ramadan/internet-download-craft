@@ -32,7 +32,7 @@ def main():
         packaged='--packaged' in sys.argv
         package=base/'portable'
         if packaged:
-            with zipfile.ZipFile(APP/'releases/3.3.4/Download-Craft-3.3.4-Portable-x64.zip') as z:z.extractall(package)
+            with zipfile.ZipFile(APP/'releases/3.3.6/Download-Craft-3.3.6-Portable-x64.zip') as z:z.extractall(package)
             shutil.copy2(package/'Download Craft.dll',host/'Download Craft.dll')
             for b in ['chromium','firefox']:
                 for n in ['background.js','content.js','manifest.json']:
@@ -65,7 +65,7 @@ def main():
                 for _ in range(100):
                     try:
                         with urllib.request.urlopen(env['YOUTUBE_TEST_BRIDGE']+'/ping',timeout=1) as r:
-                            info=json.load(r); ready=info.get('youtubeFormats') and info['version']=='3.3.4'
+                            info=json.load(r); ready=info.get('youtubeFormats') and info['version']=='3.3.6'
                         if ready:break
                     except OSError:time.sleep(.1)
                 assert ready,'Packaged bridge did not start'

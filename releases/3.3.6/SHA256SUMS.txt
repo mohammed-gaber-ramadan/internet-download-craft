@@ -1,0 +1,3 @@
+5b3a96e426b1ce9e50d4302b05ee38f62674c02cbff727242d1acdeb9fcab924  Download-Craft-3.3.6-Setup-x64.exe
+c9ed43c01dd8b83e0c6c6ead20947c40ea4f4aa70360ed1b9700c8c36d07c1a8  Download-Craft-3.3.6-Portable-x64.zip
+deb413b3bdedd857ae3c421a1e959f0e9a952097c4033c2325f937c2d74243e6  README.txt

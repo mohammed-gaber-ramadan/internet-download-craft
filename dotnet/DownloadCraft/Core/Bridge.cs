@@ -263,5 +263,5 @@ public class SingleInstance
 public static class AppInfo
 {
     public const string Name = "Download Craft";
-    public static string Version => "3.3.4";
+    public static string Version => "3.3.6";
 }

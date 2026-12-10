@@ -1,0 +1,29 @@
+{
+  "version": "3.3.5",
+  "platform": "Windows 10/11 x64",
+  "runtime": {
+    "Microsoft.NETCore.App": "11.0.0",
+    "Microsoft.WindowsDesktop.App": "11.0.0"
+  },
+  "runtime_lookup": "app-relative only",
+  "files": [
+    {
+      "name": "Download-Craft-3.3.5-Setup-x64.exe",
+      "bytes": 115909632
+    },
+    {
+      "name": "Download-Craft-3.3.5-Portable-x64.zip",
+      "bytes": 115475521
+    },
+    {
+      "name": "README.txt",
+      "bytes": 6087
+    }
+  ],
+  "signed": false,
+  "youtube": {
+    "node": "24.20.0 bundled with upstream license",
+    "yt_dlp_ffmpeg": "HTTPS upstream SHA256-verified first-use preparation",
+    "live_verification": "not performed: restricted build network"
+  }
+}

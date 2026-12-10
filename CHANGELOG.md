@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.3.6 - 9 December 2026
+
+Browser extension 1.5.3 (confirmed by the owner on live LinkedIn). The desktop engine is unchanged from 3.3.5. Reload the extension (it must show 1.5.3) and refresh LinkedIn after upgrading; keep Download Craft open.
+
+- LinkedIn fix: 1.5.2 only recognised video addresses containing "/video/", but LinkedIn serves videos as extensionless MP4s under dms.licdn.com/playlist/vid/…, so played videos were reported as "No downloadable video found yet". Those addresses are now recognised, including streamed answers without a size.
+- Streaming (blob:) LinkedIn players: qualities declared on the player (data-sources) are offered best first; otherwise LinkedIn video requests seen on the page are used (beyond the browser's 250-entry timing limit), narrowed to the clicked post by its cover image.
+- LinkedIn media fetched by the site's service worker (no tab) is offered on LinkedIn tabs only. Labels show the quality, e.g. "MP4 file 720p". Video covers and stream fragments stay excluded.
+
+## 3.3.5 - 9 December 2026
+
+- LinkedIn: automatically detect played videos, including short clips, partial responses and extensionless media URLs.
+- The existing "Download this video" button prefers the selected player; buffered feed clips can be selected from a menu. Stale video choices are discarded after navigation.
+- LinkedIn HLS/DASH links keep their stream type for the native quality chooser; thumbnail images and individual stream fragments are excluded.
+- Browser extension 1.5.2 for Chromium and Firefox. Reload the extension and refresh LinkedIn after upgrading; keep Download Craft open.
+- Updated Windows x64 installer and portable ZIP with private .NET runtime, installation instructions and SHA-256 checksums. Installer upgrades retain settings and downloads.
+- Existing YouTube quality/MP3 selection, cancellation and MEGA public-file/quota handling are retained. Protected content remains unsupported.
+
 ## 3.3.4 — 30 November 2026
 
 - YouTube: the "Download this video" player button works from the page URL even when no stream was captured; choose a video quality (MKV with sound) or MP3 audio.

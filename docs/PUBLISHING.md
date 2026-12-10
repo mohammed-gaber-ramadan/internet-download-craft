@@ -1,33 +1,50 @@
-# Publishing to GitHub
+# Publish Download Craft 3.3.6
 
-The repository is prepared locally (branch `main`, tag `v3.3.4`). Nothing has been pushed yet.
+The release is prepared locally on `main` with annotated tag `v3.3.6`. Binaries are in `releases/3.3.6/` and excluded from git; release notes and small package metadata are committed. The existing `v3.3.5` and `v3.3.4` tags and older packages are retained.
 
-## 1. Create the repository and push the code
+No GitHub remote is configured in this checkout. Outbound GitHub access is blocked in the build environment, so no remote merge, push or GitHub release is claimed. Connect the intended repository and authenticate GitHub CLI on a computer with network access before proceeding.
 
-Create an empty repository on GitHub (no README, licence or .gitignore), then from this folder:
+## Connect and reconcile the remote
 
-```
-git remote add origin https://github.com/OWNER/REPO.git
-git push -u origin main
-git push origin v3.3.4
-```
+From `app/`, replace `OWNER/REPO` with the intended repository:
 
-Or with the GitHub CLI, in one step: `gh repo create REPO --private --source . --push` (use `--public` for a public repository), then `git push origin v3.3.4`.
-
-## 2. Publish the release with its packages
-
-The installer and portable ZIP (about 110 MB each) are not stored in git; attach them to the release:
-
-```
-gh release create v3.3.4 --title "Download Craft 3.3.4" --notes-file docs/release-notes-3.3.4.md ^
-  releases/3.3.4/Download-Craft-3.3.4-Setup-x64.exe ^
-  releases/3.3.4/Download-Craft-3.3.4-Portable-x64.zip ^
-  releases/3.3.4/README.txt releases/3.3.4/SHA256SUMS.txt
+```powershell
+$repo = 'OWNER/REPO'
+git remote add origin "https://github.com/$repo.git"
+git fetch origin
+git log --oneline --left-right main...origin/main
 ```
 
-Replace `OWNER/REPO` in `docs/release-notes-3.3.4.md` with the real repository first, or edit the release text on GitHub afterwards.
+If the remote has existing history, review and reconcile it before pushing. Do not overwrite remote history or force-push. If reconciliation changes release contents, rebuild, retest and create a new release version before publishing.
 
-## Before going public
+For an empty repository or reviewed compatible history, push main and the prepared tag:
 
-- Add a `LICENSE` file if others may reuse the code (without one, all rights are reserved).
-- `tools/youtube/node.exe` is not in git; developers run `python dotnet/tools/fetch_node.py` once.
+```powershell
+git push origin main
+git push origin v3.3.6
+```
+
+## Create a draft GitHub release
+
+Run these PowerShell commands only after both pushes succeed:
+
+```powershell
+$releaseArgs = @(
+    'release', 'create', 'v3.3.6', '--repo', $repo,
+    '--verify-tag', '--draft', '--title', 'Download Craft 3.3.6 - LinkedIn video download fix',
+    '--notes-file', 'docs/release-notes-3.3.6.md',
+    'releases/3.3.6/Download-Craft-3.3.6-Setup-x64.exe',
+    'releases/3.3.6/Download-Craft-3.3.6-Portable-x64.zip',
+    'releases/3.3.6/README.txt', 'releases/3.3.6/SHA256SUMS.txt',
+    'releases/3.3.6/release.json'
+)
+gh @releaseArgs
+gh release view v3.3.6 --repo $repo --json url,isDraft,targetCommitish,assets
+```
+
+Review the draft's notes and five assets, then publish when ready:
+
+```powershell
+gh release edit v3.3.6 --repo $repo --draft=false
+gh release view v3.3.6 --repo $repo --json url,isDraft,assets
+```
