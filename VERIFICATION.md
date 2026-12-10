@@ -1,3 +1,25 @@
+# Release 3.3.6 - 9 December 2026 (LinkedIn fix, extension 1.5.3)
+
+- Owner acceptance: the owner loaded the 1.5.3 test copy and confirmed LinkedIn videos download on the live site before this merge.
+- `python dotnet/tools/package_release.py`: Release build/publish succeeds with 0 warnings / 0 errors; installer and portable ZIP in `releases/3.3.6/` with extension 1.5.3, instructions, metadata and SHA-256 checksums. Log: `.build-profile/release-3.3.6-package.log`. Older packages retained.
+- `node tests/linkedin_real_urls_test.mjs` (new): Chromium/Firefox fixtures with LinkedIn's real `dms.licdn.com/playlist/vid/...` addresses pass (chunked/ranged MP4, quality labels, cover/segment/lookalike exclusions, service-worker media, HLS, data-sources, observed requests, poster matching). The released 1.5.2 scripts fail it (`LINKEDIN_EXT_DIR`). Existing LinkedIn, YouTube and MEGA extension tests pass.
+- `python tests/release_test.py`: all checks pass, including the actual 3.3.5 -> 3.3.6 installer upgrade, DLL/extension source matching, installed/portable/moved launch, runtime isolation and uninstall preservation. Log: `.build-profile/release-3.3.6-lifecycle.log`.
+- `python dotnet/tools/test_youtube.py --packaged`: all controlled checks pass. Log: `.build-profile/release-3.3.6-youtube.log`.
+- `rebuild_check`: build and native screenshot pass (1377 x 839).
+
+Limits: no git remote and blocked GitHub sockets, so the release is local only (merged to `main`, tag `v3.3.6`); nothing is pushed or published. Packages are unsigned.
+
+# Release 3.3.5 - 9 December 2026
+
+- `python dotnet/tools/package_release.py`: native Release build/publish succeeds with zero warnings/errors; installer and portable ZIP are in `releases/3.3.5/`, with private .NET 11.0.0 runtime, bundled Node.js, extension 1.5.2, instructions, metadata and SHA-256 checksums. Previous release packages remain intact.
+- `tools/youtube/node.exe tests/linkedin_extension_test.mjs`: Chromium/Firefox controlled fixtures pass for short/extensionless/range media, host boundaries, image/segment exclusions, cookies/referrer handoff, HLS/DASH type, offline behavior, selected player, blob/cached sources, multiple clips, bounded cache and stale navigation/selection.
+- Existing `tests/youtube_extension_test.mjs` and `tests/mega_extension_test.mjs` pass with bundled Node.js.
+- `python tests/release_test.py`: all release lifecycle checks pass. Tests compare the installed and portable DLL against the current published DLL and both browsers' scripts against reviewed source. The actual 3.3.4 installer upgrades to 3.3.5, retaining unrelated files/profile and updating extension/version metadata. Installed, portable and moved-portable startup, bridge, single-instance restore, state saving, private-runtime-only lookup, safe upgrade refusal and uninstall preservation pass. Log: `.build-profile/release-3.3.5-lifecycle.log`.
+- `python dotnet/tools/test_youtube.py --packaged`: all controlled checks pass with the released DLL, EXE and browser scripts, including setup/timeouts, format selection, video/MP3 completion, cancellation, process/temp cleanup and loopback handoff after navigation. Log: `.build-profile/release-3.3.5-youtube.log`.
+- `rebuild_check`: launcher compilation and native screenshot pass (1377 x 839). Screenshot visually inspected at `../checks/round-0/screenshot.png`; main window layout is retained.
+
+Limits: fixtures do not prove live LinkedIn, YouTube or MEGA downloads. External GitHub sockets are blocked and this git checkout has no remote, so release preparation is local; no remote push or GitHub publication is claimed. Registry and shortcuts use the existing workspace-only test mode rather than changing the owner's installation. Packages remain unsigned; browser extensions need manual reload and page refresh. Legacy sources/jobs/data are retained.
+
 ## Picture 16: stuck YouTube lookup / extension 1.5.1 (2026-11-30)
 
 - Inspected attachments/picture-16.png: the button stays on Finding available formats. Source confirms closing the menu hid it without clearing the busy flag; another click was ignored until the original lookup finished (up to eight minutes). First-use tool preparation had no visible stage or transfer progress.

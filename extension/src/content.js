@@ -139,6 +139,84 @@
     return null;
   }
 
+  // LinkedIn video addresses: https://dms.licdn.com/playlist/vid/v2/<asset>/mp4-720p-30fp-crf28/0/<time>?e=..
+  const linkedinSite = /(^|\.)linkedin\.com$/.test(location.hostname);
+  function linkedinVideo(url) {
+    try {
+      const u = new URL(url);
+      return u.protocol === "https:" && /(^|\.)licdn\.com$/.test(u.hostname) &&
+        /\/(?:playlist\/vid|vid|video|videos)\//i.test(u.pathname) && !/\/image\//i.test(u.pathname) &&
+        !/\.(ts|m4s|m4f|aac|cmfv|cmfa|vtt|webvtt|key|m4a?seg|jpe?g|png|webp|gif|avif|svg)$/i.test(u.pathname);
+    } catch { return false; }
+  }
+  function qualityOf(url) {
+    try { const m = /(?:^|[\/_-])(\d{3,4})p(?:[\/_-]|$)/i.exec(new URL(url).pathname); return m ? Number(m[1]) : 0; }
+    catch { return 0; }
+  }
+  // Players that stream through MediaSource show a blob: address, so remember LinkedIn media requests
+  // as they happen. The page's own timing list stops growing after 250 entries; an observer does not.
+  const seenLinkedin = [];
+  function noteResource(name) {
+    if (!linkedinVideo(name) || seenLinkedin.includes(name)) return;
+    seenLinkedin.push(name);
+    if (seenLinkedin.length > 200) seenLinkedin.shift();
+  }
+  if (linkedinSite) {
+    try {
+      for (const e of globalThis.performance?.getEntriesByType("resource") || []) noteResource(e.name);
+      if (typeof PerformanceObserver === "function") {
+        new PerformanceObserver(list => { for (const e of list.getEntries()) noteResource(e.name); })
+          .observe({type: "resource", buffered: true});
+      }
+    } catch { /* timing not available */ }
+  }
+
+  // LinkedIn lists the qualities of a post's video in a data-sources attribute on the player.
+  function declaredSources(video) {
+    const found = [];
+    let el = video;
+    for (let depth = 0; el && depth < 6; depth++, el = el.parentElement) {
+      const raw = el.getAttribute?.("data-sources");
+      if (!raw) continue;
+      try {
+        const list = JSON.parse(raw);
+        for (const s of Array.isArray(list) ? list : [list]) {
+          const src = typeof s === "string" ? s : s && (s.src || s.url);
+          if (src) found.push(new URL(src, location.href).href);
+        }
+      } catch { /* not JSON */ }
+      break;
+    }
+    return found;
+  }
+
+  function videoSources(video) {
+    if (!video) return [];
+    let sources = [video.currentSrc, video.src,
+      ...Array.from(video.querySelectorAll?.("source[src]") || [], s => s.src)];
+    if (linkedinSite) sources = sources.concat(declaredSources(video));
+    sources = [...new Set(sources.filter(s => /^https?:/i.test(s || "")))];
+    // Best quality first when the player declares several.
+    return sources.sort((a, b) => qualityOf(b) - qualityOf(a));
+  }
+
+  function sourceItem(url) {
+    const path = new URL(url).pathname.toLowerCase();
+    const kind = path.endsWith(".m3u8") ? "hls" : path.endsWith(".mpd") ? "dash" : "file";
+    const q = qualityOf(url);
+    return {url, kind, label: kind === "file" ? "This video file" + (q ? ` (${q}p)` : "")
+                                              : "This video stream - choose the quality"};
+  }
+
+  // Video and cover share LinkedIn's asset id (…/image/v2/<asset>/videocover… and …/vid/v2/<asset>/…).
+  function posterAsset(video) {
+    try {
+      const poster = video.poster || video.getAttribute?.("poster") || "";
+      return new URL(poster, location.href).pathname.split("/")
+        .filter(p => /^[\w-]{12,}$/.test(p) && /\d/.test(p) && /[A-Za-z]/.test(p));
+    } catch { return []; }
+  }
+
   async function onClick(e) {
     e.stopPropagation();
     e.preventDefault();
@@ -196,11 +274,25 @@
       } finally { if (request === lookup) finding = false; }
       return;
     }
+    const video = current, url = location.href;
+    const sources = videoSources(video);
     const r = await ask({ type: "media-list" });
-    const items = (r && r.items) || [];
-    const src = current && (current.currentSrc || current.src);
-    if (src && /^https?:/i.test(src) && !items.some((i) => i.url === src)) {
-      items.push({ url: src, kind: "file", label: "This video file" });
+    // Feed navigation and autoplay can change the selected video during a reply.
+    if (current !== video || location.href !== url || videoSources(video).join() !== sources.join()) return;
+    let items = (r && r.items) || [];
+    // Prefer the clicked player's sources, rather than every video preloaded in a feed.
+    if (sources.length) items = sources.map(src => items.find(i => i.url === src) || sourceItem(src));
+    if (linkedinSite && !sources.length) {
+      // Include media loaded before the extension worker started observing traffic.
+      for (const e of globalThis.performance?.getEntriesByType("resource") || []) noteResource(e.name);
+      for (const name of seenLinkedin) if (!items.some(i => i.url === name)) items.push(sourceItem(name));
+      items = items.filter(i => {
+        try { return /(^|\.)licdn\.com$/.test(new URL(i.url).hostname); } catch { return false; }
+      }).slice(-40);
+      // A feed preloads many videos: keep the ones that belong to the clicked player when we can tell.
+      const asset = posterAsset(video);
+      const mine = items.filter(i => asset.some(a => i.url.includes(a)));
+      if (mine.length) items = mine;
     }
     if (items.length === 1) { send(items[0]); return; }
     menu.innerHTML = "";
@@ -214,8 +306,14 @@
     for (const it of items) {
       const a = document.createElement("span");
       a.className = "i";
-      a.textContent = it.label;
-      a.addEventListener("click", (ev) => { ev.stopPropagation(); send(it); });
+      a.textContent = items.length > 1 ? `${items.indexOf(it) + 1}. ${it.label}` : it.label;
+      a.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (current !== video || location.href !== url || videoSources(video).join() !== sources.join()) {
+          notice("The video changed. Click Download this video again."); return;
+        }
+        send(it);
+      });
       menu.appendChild(a);
     }
     menu.style.display = "block";

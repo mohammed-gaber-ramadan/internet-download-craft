@@ -215,10 +215,50 @@ function header(list, name) {
   return h ? h.value : "";
 }
 
-function mediaList(tabId) {
+// LinkedIn serves its videos from its own media CDN, mostly as extensionless signed MP4s such as
+// https://dms.licdn.com/playlist/vid/v2/<asset>/mp4-720p-30fp-crf28/0/<time>?e=..&t=..
+// Match the host boundary and a video path, never thumbnails, video covers or lookalike domains.
+function linkedinVideo(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && /(^|\.)licdn\.com$/.test(u.hostname) &&
+      /\/(?:playlist\/vid|vid|video|videos)\//i.test(u.pathname) && !/\/image\//i.test(u.pathname) &&
+      !SEGMENT.test(u.pathname) && !/\.(?:jpe?g|png|webp|gif|avif|svg)$/i.test(u.pathname);
+  } catch { return false; }
+}
+
+function linkedinPage(url) {
+  try { return /(^|\.)linkedin\.com$/.test(new URL(url).hostname); } catch { return false; }
+}
+
+// "mp4-720p-30fp-crf28" -> 720
+function qualityOf(url) {
+  const m = /(?:^|[\/_-])(\d{3,4})p(?:[\/_-]|$)/i.exec((() => { try { return new URL(url).pathname; } catch { return ""; } })());
+  return m ? Number(m[1]) : 0;
+}
+
+// LinkedIn's service worker can fetch media for the page; those requests carry no tab.
+// They are kept here and offered on LinkedIn tabs only.
+const SHARED = -1;
+
+function mediaKind(url, mime = "") {
+  try {
+    const path = new URL(url).pathname.toLowerCase();
+    if (path.endsWith(".m3u8") || mime.includes("mpegurl")) return "hls";
+    if (path.endsWith(".mpd") || mime.includes("dash+xml")) return "dash";
+  } catch { /* invalid address */ }
+  return "file";
+}
+
+function mediaList(tabId, pageUrl) {
   const m = tabMedia.get(tabId);
-  if (!m) return [];
-  let items = Array.from(m.values());
+  let items = m ? Array.from(m.values()) : [];
+  const shared = tabMedia.get(SHARED);
+  if (shared && tabId !== SHARED && linkedinPage(pageUrl || "")) {
+    const recent = Date.now() - 30 * 60 * 1000;
+    for (const i of shared.values()) if (i.time >= recent && !items.some((x) => x.url === i.url)) items.push(i);
+  }
+  if (!items.length) return [];
   if (items.some((i) => i.kind === "hls" && i.master)) items = items.filter((i) => i.kind !== "hls" || i.master);
   const order = { hls: 0, dash: 0, file: 1 };
   items.sort((a, b) => order[a.kind] - order[b.kind] || (b.size || 0) - (a.size || 0) || b.time - a.time);
@@ -228,12 +268,15 @@ function mediaList(tabId) {
 function labelOf(i) {
   if (i.kind === "hls") return i.master ? "Video stream - choose the quality" : "Video stream";
   if (i.kind === "dash") return "Video stream (DASH) - choose the quality";
-  const type = (i.mime || "").split("/")[1] || "video";
+  let type = ((i.mime || "").split("/")[1] || "").replace(/^octet-stream$/, "");
+  if (!type && linkedinVideo(i.url)) type = "mp4";
+  const q = qualityOf(i.url);
   const mb = i.size ? `  ${(i.size / 1048576).toFixed(1)} MB` : "";
-  return `${type.toUpperCase()} file${mb}`;
+  return `${(type || "video").toUpperCase()} file${q ? " " + q + "p" : ""}${mb}`;
 }
 
 function setCount(tabId) {
+  if (tabId < 0) return;
   const n = mediaList(tabId).length;
   try {
     action.setBadgeText({ tabId, text: n ? String(n) : "" });
@@ -267,6 +310,7 @@ async function addMedia(tabId, item) {
     if (item.live) return;                    // live broadcasts are not offered
   }
   m.set(item.url, item);
+  while (m.size > 40) m.delete(m.keys().next().value);
   setCount(tabId);
   persist();
 }
@@ -277,7 +321,14 @@ if (api.webRequest) {
   }, { urls: ["<all_urls>"], types: ["main_frame"] });
 
   api.webRequest.onResponseStarted.addListener((d) => {
-    if (d.tabId < 0 || d.statusCode >= 400 || !/^https?:/i.test(d.url)) return;
+    if (d.statusCode >= 400 || !/^https?:/i.test(d.url)) return;
+    const li = linkedinVideo(d.url);
+    let tabId = d.tabId;
+    if (tabId < 0) {
+      // Only LinkedIn's own worker traffic is kept without a tab; everything else needs one.
+      if (!li || !linkedinPage(d.initiator || d.originUrl || d.documentUrl || "")) return;
+      tabId = SHARED;
+    }
     const ct = header(d.responseHeaders, "content-type").split(";")[0].trim().toLowerCase();
     let path = "";
     try { path = new URL(d.url).pathname.toLowerCase(); } catch (e) { return; }
@@ -285,14 +336,18 @@ if (api.webRequest) {
     let size = 0;
     if (path.endsWith(".m3u8") || ct.includes("mpegurl")) kind = "hls";
     else if (path.endsWith(".mpd") || ct.includes("dash+xml")) kind = "dash";
-    else if ((ct.startsWith("video/") || ct.startsWith("audio/")) && ct !== "video/mp2t" && !SEGMENT.test(path)) {
+    else if ((ct.startsWith("video/") || ct.startsWith("audio/") ||
+              (li && (ct === "" || ct === "application/octet-stream" || ct === "binary/octet-stream" ||
+                      path.endsWith(".mp4")))) &&
+             ct !== "video/mp2t" && !SEGMENT.test(path)) {
       const cr = header(d.responseHeaders, "content-range");
       size = Number(cr.includes("/") ? cr.split("/").pop() : header(d.responseHeaders, "content-length")) || 0;
-      if (size < (ct.startsWith("audio/") ? 300 * 1024 : 1024 * 1024)) return;   // pieces of a stream
+      // LinkedIn clips can be short, but tiny unranged pieces are stream fragments, not videos.
+      if (li ? (size > 0 && size < 48 * 1024 && !cr) : size < (ct.startsWith("audio/") ? 300 * 1024 : 1024 * 1024)) return;
       kind = "file";
     }
     if (!kind) return;
-    addMedia(d.tabId, { url: d.url, kind, mime: ct, size, time: Date.now() });
+    addMedia(tabId, { url: d.url, kind, mime: ct, size, time: Date.now() });
   }, { urls: ["<all_urls>"] }, ["responseHeaders"]);
 }
 
@@ -399,21 +454,18 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
     ping(false).then((i) => reply({ show: !!i && i.videoButton !== false }));
     return true;
   }
-  if (msg.type === "media-list") {
-    const tabId = msg.tabId ?? (sender.tab && sender.tab.id);
-    restored.then(() => reply({ items: mediaList(tabId) }));
-    return true;
-  }
-  if (msg.type === "media-download") {
+  if (msg.type === "media-list" || msg.type === "media-download") {
     const tabId = msg.tabId ?? (sender.tab && sender.tab.id);
     (async () => {
       await restored;
-      let item = mediaList(tabId).find((i) => i.url === msg.url);
-      if (!item && /^https?:/i.test(msg.url || "")) item = { url: msg.url, kind: "file", mime: "video/mp4" };
-      let tab = sender.tab;
+      let tab = msg.tabId == null ? sender.tab : null;
       if (!tab && tabId != null) { try { tab = await api.tabs.get(tabId); } catch (e) { tab = null; } }
+      const list = mediaList(tabId, tab && tab.url);
+      if (msg.type === "media-list") { reply({ items: list }); return; }
+      let item = list.find((i) => i.url === msg.url);
+      if (!item && /^https?:/i.test(msg.url || "")) item = { url: msg.url, kind: mediaKind(msg.url), mime: "" };
       reply({ ok: item ? await sendMedia(item, tab) : false });
-    })();
+    })().catch(() => reply(msg.type === "media-list" ? { items: [] } : { ok: false }));
     return true;
   }
   return false;

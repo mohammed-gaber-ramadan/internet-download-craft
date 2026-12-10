@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 APP = Path(__file__).resolve().parent
-NATIVE_EXE = APP / 'dist' / 'native-3.3.4' / 'Download Craft.exe'
+NATIVE_EXE = APP / 'dist' / 'native-3.3.6' / 'Download Craft.exe'
 
 def main(argv):
     if '--classic' in argv:

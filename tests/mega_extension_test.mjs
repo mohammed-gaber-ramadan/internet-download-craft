@@ -7,7 +7,7 @@ const url = 'https://mega.nz/file/abcdefgh#' + 'A'.repeat(43);
 const tick = () => new Promise(r => setImmediate(r));
 for (const browser of ['chromium','firefox']) {
   const manifest = JSON.parse(read(browser+'/manifest.json'));
-  assert.equal(manifest.version, '1.5.1');
+  assert.equal(manifest.version, '1.5.3');
   assert(manifest.content_scripts.some(x => x.js.includes('mega.js') && x.run_at === 'document_start'));
   for (const script of ['background.js','mega.js']) assert.equal(read(browser+'/'+script),read('src/'+script));
 }

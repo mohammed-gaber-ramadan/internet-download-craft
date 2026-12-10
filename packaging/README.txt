@@ -1,7 +1,7 @@
-DOWNLOAD CRAFT 3.3.4 - WINDOWS 10 / 11, 64-BIT
+DOWNLOAD CRAFT 3.3.6 - WINDOWS 10 / 11, 64-BIT
 
 INSTALL
-Run Download-Craft-3.3.4-Setup-x64.exe and click Install.
+Run Download-Craft-3.3.6-Setup-x64.exe and click Install.
 If Download Craft is already installed, click Upgrade instead. The same Windows
 installation is updated; your settings, history and downloads are kept.
 It installs for your Windows account without administrator rights, includes
@@ -12,7 +12,7 @@ downloaded files, unfinished downloads and settings. Exit Download Craft
 from its Tasks menu or tray before updating or uninstalling.
 
 PORTABLE
-Extract ALL of Download-Craft-3.3.4-Portable-x64.zip to a writable folder.
+Extract ALL of Download-Craft-3.3.6-Portable-x64.zip to a writable folder.
 Open Download Craft.exe. Keep the runtime, extension and other files together.
 The portable.flag file makes settings/history stay in the adjacent Data folder.
 No installation, administrator rights or separate .NET/Python is needed.
@@ -39,10 +39,18 @@ The optional Chromium and Firefox extension sources are included under
 extension/. Use Tasks > Browser integration for manual setup instructions.
 No extension is installed automatically. These are not store-published:
 Firefox temporary add-ons are removed when the browser restarts.
+LinkedIn: play the video, then click Download this video over its player.
+Short clips and extensionless video links are detected automatically. When
+several clips or qualities are offered (for example MP4 720p / 360p), select
+the intended one from the menu. Keep the
+app open. After upgrading, reload extension 1.5.3 and refresh LinkedIn. If it
+was loaded from an older app folder, load this version's extension/chromium
+folder instead. Protected videos are not supported.
+
 MEGA public file links are supported, including decryption, integrity checking
 and resume. Keep Download Craft running before clicking MEGA's Download button.
 After upgrading, open chrome://extensions and Reload Download Craft Integration,
-then refresh the MEGA tab. Its extension version must show 1.5.1. If your unpacked
+then refresh the MEGA tab. Its extension version must show 1.5.3. If your unpacked
 extension was loaded from another folder, remove that old entry and use Load
 unpacked to select the NEW installed app's extension/chromium folder instead.
 Tasks > Browser integration shows the correct folder. Enable Catch downloads in
@@ -55,7 +63,7 @@ still apply. Other browser-created blob/data files stay in the browser.
 Some streaming conversions need a separately installed ffmpeg; choose its
 path in Options > Video. ffmpeg is not bundled.
 YouTube uses the SAME Download this video button over the player. Reload the
-1.5.1 extension and refresh your YouTube tab after upgrading. Pick a video
+1.5.3 extension and refresh your YouTube tab after upgrading. Pick a video
 quality (MKV with sound) or MP3 audio. Only the current video is queued, even
 on Mix links. No copy/paste is needed. Live/upcoming, DRM and access-restricted
 videos are not bypassed. Cancel stops extraction/conversion and removes only
