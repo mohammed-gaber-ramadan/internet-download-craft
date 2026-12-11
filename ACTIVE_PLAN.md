@@ -1,5 +1,7 @@
 # Active plan — native Windows product
 
+11 December 2026: release 3.4.0 / extension 1.6.0 adds video downloads from 26 websites (Instagram, Facebook, X, TikTok, Vimeo, Reddit and more) through the player button, plus a weekly verified extractor refresh. Packages in releases/3.4.0, notes in docs/release-notes-3.4.0.md, checks in VERIFICATION.md. Merged to local main with tag v3.4.0; not pushed.
+
 9 December 2026: release 3.3.6 / extension 1.5.3 fixes LinkedIn detection for the real dms.licdn.com/playlist/vid addresses (owner confirmed on live LinkedIn). Packages in releases/3.3.6, notes in docs/release-notes-3.3.6.md, checks in VERIFICATION.md. Merged to local main with tag v3.3.6; not pushed.
 
 9 December 2026: distribution release 3.3.5 / extension 1.5.2 includes LinkedIn video detection and selected-player handoff. Installer and portable ZIP are under releases/3.3.5 with installation instructions, checksums and metadata; release notes are in docs/release-notes-3.3.5.md. Native build/publish, LinkedIn/YouTube/MEGA extension fixtures, packaged YouTube fixtures, final distribution lifecycle checks and rebuild_check pass. Release branch merged into local main with annotated v3.3.5 tag. GitHub publication requires the intended repository remote and network access; see docs/PUBLISHING.md. Live service acceptance remains unverified.

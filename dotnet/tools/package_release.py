@@ -13,7 +13,7 @@ import sys
 import zipfile
 
 APP = Path(__file__).resolve().parents[2]
-VERSION = "3.3.6"
+VERSION = "3.4.0"
 RELEASE = APP / "releases" / VERSION
 WORK = APP / ".build-profile" / "release"
 DOTNET = Path(os.environ.get("ProgramW6432", r"C:\Program Files")) / "dotnet"

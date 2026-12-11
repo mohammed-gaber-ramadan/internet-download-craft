@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.4.0 - 11 December 2026 - video downloads from 26 websites (extension 1.6.0)
+
+- The "Download this video" button now lists qualities (MP4 with sound) or MP3 on Instagram, Facebook, X (Twitter), TikTok, Vimeo, Reddit, Dailymotion, Twitch, SoundCloud, Pinterest, Tumblr, Bilibili, Streamable, Rumble, Bluesky, Kick, VK, OK.ru, Imgur, 9GAG, Odysee, Mixcloud, Bandcamp, TED and Loom, through the same extractor, queue, progress and cancel as YouTube.
+- In feeds (X timeline, Reddit, Instagram, Facebook, TikTok) the button finds the clicked post's own link. Multi-video posts offer their first video.
+- Signed-in-only videos: the browser's cookies and identity for that one site are passed to the extractor for lookup and download (kept with the job for resume, like other downloads' headers). YouTube keeps its earlier behaviour.
+- When a site refuses (sign-in, rate limit, unsupported page), the menu explains why and still lists video files the browser saw on the page.
+- The video extractor refreshes itself weekly from its official release (checksum-verified); failures keep the working copy.
+- One site list shared by the app and both browser scripts; lookalike hosts, plain http, other sites' pages and home pages are refused. First-use tool messages now say "video tools" rather than "YouTube".
+- Desktop app must be updated together with the extension; an older app answers "Update the Download Craft desktop app".
+
 ## 3.3.6 - 9 December 2026
 
 Browser extension 1.5.3 (confirmed by the owner on live LinkedIn). The desktop engine is unchanged from 3.3.5. Reload the extension (it must show 1.5.3) and refresh LinkedIn after upgrading; keep Download Craft open.

@@ -6,13 +6,59 @@
   const api = globalThis.browser ?? globalThis.chrome;
   let host = null, root = null, btn = null, menu = null, current = null, hideTimer = null, enabled = null;
   let lookup = 0, page = location.href, finding = false, lookupJob = null;
-  let lookupStatus = "Finding available formats…";
+  let lookupStatus = "Finding available formats…", lookupName = "YouTube";
   function cancelLookup() {
-    if (lookupJob) { void ask({type:"youtube-cancel", ...lookupJob}); lookupJob = null; }
+    if (lookupJob) { void ask({type:lookupJob.kind + "-cancel", url:lookupJob.url, job:lookupJob.job}); lookupJob = null; }
   }
   function stopLookup() { lookup++; finding = false; cancelLookup(); }
   function youtubePage() {
     return /^(www\.|m\.|music\.)?youtube\.com$/.test(location.hostname) || location.hostname === "youtu.be";
+  }
+  // Video sites the desktop app reads with its extractor (same list as background.js and the app).
+  const SITES = [
+    ["YouTube", ["youtube.com", "youtu.be"]], ["Instagram", ["instagram.com"]],
+    ["Facebook", ["facebook.com", "fb.watch", "fb.com"]], ["X (Twitter)", ["x.com", "twitter.com"]],
+    ["TikTok", ["tiktok.com"]], ["Vimeo", ["vimeo.com"]], ["Reddit", ["reddit.com", "redd.it"]],
+    ["Dailymotion", ["dailymotion.com", "dai.ly"]], ["Twitch", ["twitch.tv"]], ["SoundCloud", ["soundcloud.com"]],
+    ["Pinterest", ["pinterest.com", "pin.it"]], ["Tumblr", ["tumblr.com"]], ["Bilibili", ["bilibili.com", "bilibili.tv", "b23.tv"]],
+    ["Streamable", ["streamable.com"]], ["Rumble", ["rumble.com"]], ["Bluesky", ["bsky.app"]], ["Kick", ["kick.com"]],
+    ["VK", ["vk.com", "vkvideo.ru"]], ["OK.ru", ["ok.ru"]], ["Imgur", ["imgur.com"]], ["9GAG", ["9gag.com"]],
+    ["Odysee", ["odysee.com"]], ["Mixcloud", ["mixcloud.com"]], ["Bandcamp", ["bandcamp.com"]], ["TED", ["ted.com"]],
+    ["Loom", ["loom.com"]],
+  ];
+  function siteOf(hostname) {
+    const h = (hostname || "").toLowerCase().replace(/\.$/, "");
+    for (const [name, domains] of SITES) for (const d of domains) if (h === d || h.endsWith("." + d)) return name;
+    return null;
+  }
+  const videoSite = youtubePage() ? null : siteOf(location.hostname);
+  // Links that open one post or video, used to find the clicked video's own page in a feed.
+  const PERMALINK = [/\/status\/\d+/, /\/(?:p|reel|reels|tv)\/[\w-]{5,}/, /\/(?:videos?|reel|watch)\/|[?&]v=\d|story_fbid=|\/posts\/|\/share\/[vr]\//,
+    /\/@[\w.-]+\/video\/\d+/, /\/comments\/\w+/, /\/pin\/\d+/, /\/post\/\w+/, /\/video\/[\w-]+/];
+  const POST = "article, [role=article], shreddit-post, [data-testid=tweet], [data-e2e=recommend-list-item-container], [data-e2e=user-post-item]";
+  function permalink(href) {
+    try {
+      const u = new URL(href, location.href);
+      if (u.protocol !== "https:" || siteOf(u.hostname) !== videoSite || !PERMALINK.some(r => r.test(u.pathname + u.search))) return null;
+      u.hash = "";
+      return u.href;
+    } catch { return null; }
+  }
+  // The page of the clicked video: its post's own link in a feed, otherwise this page.
+  function postUrl(video) {
+    let el = video;
+    for (let depth = 0; el && depth < 30; depth++) {
+      const own = el.getAttribute?.("permalink") || el.getAttribute?.("content-href");
+      if (own && permalink(own)) return permalink(own);
+      if (el.matches?.(POST)) {
+        const links = Array.from(el.querySelectorAll?.("a[href]") || []);
+        // The time stamp links to the post itself (X, Bluesky, Tumblr); other links may be quotes or profiles.
+        const ordered = links.filter(a => a.querySelector?.("time")).concat(links);
+        for (const a of ordered) { const u = permalink(a.getAttribute("href")); if (u) return u; }
+      }
+      el = el.parentElement || el.getRootNode?.()?.host || null;
+    }
+    return location.href;
   }
   function notice(text) {
     menu.innerHTML = "";
@@ -27,7 +73,7 @@
   function retryNotice(text) { notice(text); menuAction("Try again", onClick); }
   function showLookup() {
     notice(lookupStatus);
-    menuAction("Cancel", () => { stopLookup(); retryNotice("YouTube lookup cancelled."); });
+    menuAction("Cancel", () => { stopLookup(); retryNotice(lookupName + " lookup cancelled."); });
     menuAction("Try again", (e) => { stopLookup(); void onClick(e); });
   }
   function navigated() {
@@ -49,8 +95,8 @@
       const timer = setTimeout(() => { expired = true; res(null); }, 15000);
       const done = r => {
         clearTimeout(timer);
-        if (expired && msg.type === "youtube-formats" && r?.pending)
-          void ask({type:"youtube-cancel", url:msg.url, job:r.job});
+        if (expired && /-formats$/.test(msg.type) && r?.pending)
+          void ask({type:msg.type.replace(/-formats$/, "-cancel"), url:msg.url, job:r.job});
         res(r);
       };
       try {
@@ -221,65 +267,85 @@
     e.stopPropagation();
     e.preventDefault();
     navigated();
-    if (youtubePage()) {
-      if (finding) { showLookup(); return; }
-      finding = true;
-      const request = ++lookup, url = location.href;
-      lookupStatus = "Finding available formats…";
-      showLookup();
-      try {
-      let r = await ask({ type: "youtube-formats", url });
+    if (youtubePage()) { await formatLookup("youtube", "YouTube", location.href); return; }
+    let failed = null;
+    if (videoSite) {
+      failed = await formatLookup("site", videoSite, postUrl(current));
+      if (!failed) return;
+    }
+    await mediaMenu(failed);
+  }
+
+  // Ask the desktop app for this video's qualities (YouTube and other supported sites), then queue the choice.
+  // Returns an error text when a site lookup failed, so the caller can still offer media seen on the page.
+  async function formatLookup(kind, name, url) {
+    if (finding) { showLookup(); return null; }
+    finding = true;
+    const request = ++lookup, page = location.href;
+    lookupStatus = "Finding available formats…"; lookupName = name;
+    showLookup();
+    try {
+      let r = await ask({ type: kind + "-formats", url });
       let pendingJob = null;
       const deadline = Date.now() + 500000;
       // Each message/HTTP response is short, avoiding Chromium service-worker lifetime limits.
-      while (r?.pending && request === lookup && location.href === url && Date.now() < deadline) {
-        lookupJob = pendingJob = {url, job:r.job, request};
+      while (r?.pending && request === lookup && location.href === page && Date.now() < deadline) {
+        lookupJob = pendingJob = {kind, url, job:r.job, request};
         lookupStatus = r.status || "Finding available formats…";
         if (menu.style.display === "block") showLookup();
         await new Promise(resolve => setTimeout(resolve, 750));
-        if (request !== lookup || location.href !== url) break;
-        r = await ask({type:"youtube-result", ...pendingJob});
+        if (request !== lookup || location.href !== page) break;
+        r = await ask({type:kind + "-result", url, job:pendingJob.job});
       }
       if (r?.pending) {
-        void ask({type:"youtube-cancel", url, job:r.job});
-        if (request === lookup && location.href === url) retryNotice("YouTube format lookup timed out.");
+        void ask({type:kind + "-cancel", url, job:r.job});
+        if (request === lookup && location.href === page) retryNotice(name + " format lookup timed out.");
       }
       if (lookupJob?.request === request) lookupJob = null;
-      if (request !== lookup || location.href !== url) { return; }
+      if (request !== lookup || location.href !== page) return null;
       finding = false;
-      if (r?.pending) return;
+      if (r?.pending) return null;
       if (!r?.ok) {
-        if (pendingJob) void ask({type:"youtube-cancel", ...pendingJob});
-        retryNotice(r?.error || "Download Craft is disconnected. Open the desktop app and try again."); return;
+        if (pendingJob) void ask({type:kind + "-cancel", url, job:pendingJob.job});
+        const error = r?.error || "Download Craft is disconnected. Open the desktop app and try again.";
+        if (kind !== "youtube") return error;
+        retryNotice(error); return null;
       }
-      if (!r.items?.length) { retryNotice("No downloadable formats were returned for this video."); return; }
+      if (!r.items?.length) {
+        if (kind !== "youtube") return "No downloadable formats were returned for this video.";
+        retryNotice("No downloadable formats were returned for this video."); return null;
+      }
       menu.innerHTML = "";
       for (const item of r.items || []) {
         const a = document.createElement("span"); a.className = "i"; a.textContent = item.label;
         a.addEventListener("click", async (ev) => {
           ev.stopPropagation();
-          if (location.href !== url || request !== lookup) { notice("The video changed. Click Download this video again."); return; }
+          if (location.href !== page || request !== lookup) { notice("The video changed. Click Download this video again."); return; }
           notice("Adding to Download Craft…");
-          const sent = await ask({ type: "youtube-download", url: r.url, token: r.token, choice: item.id });
-          if (request !== lookup || location.href !== url) return;
+          const sent = await ask({ type: kind + "-download", url: r.url, token: r.token, choice: item.id });
+          if (request !== lookup || location.href !== page) return;
           notice(sent?.ok ? "Added to Download Craft queue." : sent?.error || "The desktop connection was lost. Try again.");
         });
         menu.appendChild(a);
       }
       menu.style.display = "block";
-      } catch {
-        if (request === lookup && location.href === url) {
-          cancelLookup(); retryNotice("Could not load video formats. Please try again.");
-        }
-      } finally { if (request === lookup) finding = false; }
-      return;
-    }
+    } catch {
+      if (request === lookup && location.href === page) {
+        cancelLookup(); retryNotice("Could not load video formats. Please try again.");
+      }
+    } finally { if (request === lookup) finding = false; }
+    return null;
+  }
+
+  // Video files and streams the browser saw on this page. `note` explains a failed site lookup first.
+  async function mediaMenu(note) {
     const video = current, url = location.href;
     const sources = videoSources(video);
     const r = await ask({ type: "media-list" });
     // Feed navigation and autoplay can change the selected video during a reply.
     if (current !== video || location.href !== url || videoSources(video).join() !== sources.join()) return;
     let items = (r && r.items) || [];
+    if (note && !items.length && !sources.length) { retryNotice(note); return; }
     // Prefer the clicked player's sources, rather than every video preloaded in a feed.
     if (sources.length) items = sources.map(src => items.find(i => i.url === src) || sourceItem(src));
     if (linkedinSite && !sources.length) {
@@ -294,8 +360,12 @@
       const mine = items.filter(i => asset.some(a => i.url.includes(a)));
       if (mine.length) items = mine;
     }
-    if (items.length === 1) { send(items[0]); return; }
+    if (items.length === 1 && !note) { send(items[0]); return; }
     menu.innerHTML = "";
+    if (note) {
+      const n = document.createElement("span"); n.className = "n";
+      n.textContent = note + " Video files found on this page:"; menu.appendChild(n);
+    }
     if (!items.length) {
       const n = document.createElement("span");
       n.className = "n";

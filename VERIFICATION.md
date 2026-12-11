@@ -1,3 +1,14 @@
+# Release 3.4.0 - 11 December 2026 (video downloads from 26 websites, extension 1.6.0)
+
+- Owner: the 3.4.0 test copy was provided, and the owner then asked for this release. Per-site live results were not reported in detail, so live behaviour on each website stays unverified here.
+- `python dotnet/tools/package_release.py`: Release build/publish 0 warnings / 0 errors; installer and portable ZIP in `releases/3.4.0/` with extension 1.6.0. Log: `.build-profile/release-3.4.0-package.log`.
+- `node tests/sites_extension_test.mjs` (new): one 26-site list shared by `Sites.cs`, background.js and content.js; same-site page/player-frame requests only; cookies and user agent sent for lookup only; lookalike, http, other-site and home-page requests refused; old-app message; feed post resolution (X time-stamp link, Reddit permalink, Instagram reel page); sign-in failure message with captured-media fallback; non-site pages unchanged. LinkedIn, YouTube and MEGA extension tests pass.
+- `python dotnet/tools/test_youtube.py --packaged`: all YouTube checks plus the new site checks pass with the released DLL and EXE: address cleaning and refusals, Netscape cookie jar, site errors, muxed/merged/WebM/silent/audio-only/multi-video/live parsing, signed-in Instagram lookup through the bridge, MP4 download with cookies and user agent, second video of a multi-video post, YouTube unchanged, weekly extractor refresh skip. Log: `.build-profile/release-3.4.0-youtube.log`.
+- `python tests/release_test.py`: all checks pass, including the actual 3.3.6 -> 3.4.0 installer upgrade. Log: `.build-profile/release-3.4.0-lifecycle.log`.
+- `rebuild_check`: build and native screenshot pass.
+
+Limits: the extractor and websites are exercised with controlled fixtures, not live sites. The weekly refresh's network download is not exercised (GitHub sockets are blocked here). The release is local only (merged to `main`, tag `v3.4.0`). Nothing is pushed or published, and packages are unsigned.
+
 # Release 3.3.6 - 9 December 2026 (LinkedIn fix, extension 1.5.3)
 
 - Owner acceptance: the owner loaded the 1.5.3 test copy and confirmed LinkedIn videos download on the live site before this merge.

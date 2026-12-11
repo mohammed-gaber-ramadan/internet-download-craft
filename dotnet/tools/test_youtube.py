@@ -19,6 +19,7 @@ def main():
     PROFILE.mkdir(exist_ok=True)
     run([sys.executable,'dotnet/tools/sync_extensions.py'])
     run(['node','tests/youtube_extension_test.mjs'])
+    run(['node','tests/sites_extension_test.mjs'])
     run(['dotnet','build','dotnet/EngineTest','-c','Release','-nologo','-v','q'])
     with tempfile.TemporaryDirectory(prefix='youtube-check-',dir=PROFILE) as tmp:
         base=Path(tmp); host=base/'host'; host.mkdir()
@@ -32,7 +33,7 @@ def main():
         packaged='--packaged' in sys.argv
         package=base/'portable'
         if packaged:
-            with zipfile.ZipFile(APP/'releases/3.3.6/Download-Craft-3.3.6-Portable-x64.zip') as z:z.extractall(package)
+            with zipfile.ZipFile(APP/'releases/3.4.0/Download-Craft-3.4.0-Portable-x64.zip') as z:z.extractall(package)
             shutil.copy2(package/'Download Craft.dll',host/'Download Craft.dll')
             for b in ['chromium','firefox']:
                 for n in ['background.js','content.js','manifest.json']:
@@ -65,7 +66,7 @@ def main():
                 for _ in range(100):
                     try:
                         with urllib.request.urlopen(env['YOUTUBE_TEST_BRIDGE']+'/ping',timeout=1) as r:
-                            info=json.load(r); ready=info.get('youtubeFormats') and info['version']=='3.3.6'
+                            info=json.load(r); ready=info.get('youtubeFormats') and info['version']=='3.4.0'
                         if ready:break
                     except OSError:time.sleep(.1)
                 assert ready,'Packaged bridge did not start'
