@@ -24,7 +24,7 @@
     ["Streamable", ["streamable.com"]], ["Rumble", ["rumble.com"]], ["Bluesky", ["bsky.app"]], ["Kick", ["kick.com"]],
     ["VK", ["vk.com", "vkvideo.ru"]], ["OK.ru", ["ok.ru"]], ["Imgur", ["imgur.com"]], ["9GAG", ["9gag.com"]],
     ["Odysee", ["odysee.com"]], ["Mixcloud", ["mixcloud.com"]], ["Bandcamp", ["bandcamp.com"]], ["TED", ["ted.com"]],
-    ["Loom", ["loom.com"]],
+    ["Loom", ["loom.com"]], ["RedGifs", ["redgifs.com"]],
   ];
   function siteOf(hostname) {
     const h = (hostname || "").toLowerCase().replace(/\.$/, "");
@@ -46,6 +46,14 @@
   }
   // The page of the clicked video: its post's own link in a feed, otherwise this page.
   function postUrl(video) {
+    // RedGifs names each clip in its media addresses (media.redgifs.com/Name-mobile.mp4,
+    // api.redgifs.com/v2/gifs/name/sd.m3u8); its watch page is what the app can read.
+    if (videoSite === "RedGifs" && video) {
+      for (const src of [video.currentSrc, video.src, video.poster, video.getAttribute?.("poster")]) {
+        const m = /^https:\/\/(?:media|thumbs\d*|api)\.redgifs\.com\/(?:v2\/gifs\/)?([A-Za-z]{6,})(?=[-./?]|$)/.exec(src || "");
+        if (m) return "https://www.redgifs.com/watch/" + m[1].toLowerCase();
+      }
+    }
     let el = video;
     for (let depth = 0; el && depth < 30; depth++) {
       const own = el.getAttribute?.("permalink") || el.getAttribute?.("content-href");
@@ -180,9 +188,73 @@
     });
   }
 
-  function videoAt(x, y) {
-    for (const el of document.elementsFromPoint(x, y)) if (el instanceof HTMLVideoElement) return el;
+  // Players such as Reddit's draw their <video> inside a web component's shadow root, which the page's
+  // own hit test reports only as the component. Look inside open shadow roots too.
+  function videoAt(x, y, root = document, depth = 0) {
+    for (const el of root.elementsFromPoint(x, y)) {
+      if (el instanceof HTMLVideoElement) return el;
+      if (depth < 4 && el.shadowRoot && el.shadowRoot !== root && typeof el.shadowRoot.elementsFromPoint === "function") {
+        const inner = videoAt(x, y, el.shadowRoot, depth + 1);
+        if (inner) return inner;
+      }
+    }
     return null;
+  }
+
+  // Reddit's player element lists what it plays: `src` (the v.redd.it stream, picture and sound) and
+  // `packaged-media-json` (ready MP4 files). GIF posts play a plain MP4. Offering these directly avoids
+  // waiting for the slower format lookup.
+  function redditMedia(video) {
+    const items = [];
+    const add = (url, kind, label, height = 0) => {
+      try {
+        const u = new URL(url, location.href);
+        if (u.protocol !== "https:" || !/(^|\.)(redd\.it|redditmedia\.com)$/.test(u.hostname) || items.some(i => i.url === u.href)) return;
+        items.push({url: u.href, kind, label, height});
+      } catch { /* not an address */ }
+    };
+    const walk = (node, depth = 0) => {
+      if (!node || typeof node !== "object" || depth > 8) return;
+      if (typeof node.url === "string" && /packaged-media\.redd\.it|v\.redd\.it/.test(node.url)) {
+        const h = Number(node.dimensions?.height || node.height || 0);
+        add(node.url, "file", "MP4 video with sound" + (h ? ` ${h}p` : ""), h);
+      }
+      for (const value of Object.values(node)) walk(value, depth + 1);
+    };
+    let el = video;
+    for (let depth = 0; el && depth < 10; depth++) {
+      const packaged = el.getAttribute?.("packaged-media-json");
+      if (packaged) { try { walk(JSON.parse(packaged)); } catch { /* not JSON */ } }
+      const src = el.getAttribute?.("src");
+      if (src && /\.m3u8(?:[?#]|$)/i.test(src)) add(src, "hls", "Video stream with sound - choose the quality");
+      if (el.matches?.("shreddit-post, article")) break;
+      el = el.parentElement || el.getRootNode?.()?.host || null;
+    }
+    for (const s of [video?.currentSrc, video?.src]) {
+      if (/^https:/i.test(s || "") && !/\.(m3u8|mpd)(?:[?#]|$)/i.test(s)) add(s, "file", "This video file (GIF or clip)");
+    }
+    const files = items.filter(i => i.kind === "file").sort((a, b) => b.height - a.height);
+    return items.filter(i => i.kind === "hls").concat(files);
+  }
+
+  function quickMenu(items, video) {
+    const page = location.href;
+    menu.innerHTML = "";
+    for (const it of items) {
+      const a = document.createElement("span"); a.className = "i"; a.textContent = it.label;
+      a.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (current !== video || location.href !== page) { notice("The video changed. Click Download this video again."); return; }
+        send(it);
+      });
+      menu.appendChild(a);
+    }
+    menuAction("More formats and MP3 audio…", async () => {
+      const error = await formatLookup("site", videoSite, postUrl(video));
+      if (error) retryNotice(error);
+    });
+    menu.style.display = "block";
+    clearTimeout(hideTimer);
   }
 
   // LinkedIn video addresses: https://dms.licdn.com/playlist/vid/v2/<asset>/mp4-720p-30fp-crf28/0/<time>?e=..
@@ -269,6 +341,10 @@
     navigated();
     if (youtubePage()) { await formatLookup("youtube", "YouTube", location.href); return; }
     let failed = null;
+    if (videoSite === "Reddit" && current) {
+      const quick = redditMedia(current);
+      if (quick.length) { quickMenu(quick, current); return; }
+    }
     if (videoSite) {
       failed = await formatLookup("site", videoSite, postUrl(current));
       if (!failed) return;

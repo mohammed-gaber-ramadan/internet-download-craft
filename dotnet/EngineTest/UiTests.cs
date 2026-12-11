@@ -40,11 +40,17 @@ public static class UiTests
     {
         Check("browser bridge retains extension port 47614 and native handoff uses 47615",
             Bridge.Port == 47614 && SingleInstance.Port == 47615);
+        // A Download Craft already running on this computer holds the standard ports; test on free ones then.
+        static int Free() { var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); int p = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop(); return p; }
         var instance = new SingleInstance(_ => { });
+        int bridgePort = Bridge.Port;
         var bridge = new Bridge((_, _) => { }, () => true);
+        bool standard = instance.Start();
+        if (!standard) { Console.WriteLine("NOTE standard ports busy (Download Craft is running); using free ports"); instance = new SingleInstance(_ => { }, Free()); }
+        if (!standard || !bridge.Start()) { bridge.Stop(); bridgePort = Free(); bridge = new Bridge((_, _) => { }, () => true, bridgePort); standard = false; }
         try {
-            Check("native single-instance listener starts", instance.Start());
-            Check("browser bridge starts alongside native single-instance listener", bridge.Start());
+            Check("native single-instance listener starts", standard || instance.Start());
+            Check("browser bridge starts alongside native single-instance listener", standard || bridge.Start());
             main.Bridge = bridge;
             using var dialog = new BrowserForm(main);
             dialog.Show(main); Application.DoEvents();
@@ -54,7 +60,7 @@ public static class UiTests
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
             http.DefaultRequestHeaders.Add("Origin", "chrome-extension://native-ui-test");
             http.DefaultRequestHeaders.Add("User-Agent", "Chrome/NativeUiTest");
-            using var response = http.GetAsync("http://127.0.0.1:47614/ping").GetAwaiter().GetResult();
+            using var response = http.GetAsync($"http://127.0.0.1:{bridgePort}/ping").GetAwaiter().GetResult();
             Check("browser ping returns HTTP 200 while native handoff listener is active",
                 response.StatusCode == System.Net.HttpStatusCode.OK);
             PumpUntil(() => Walk(dialog).OfType<Label>().Any(l => l.Text.Contains("Connected: Chrome")));
@@ -151,6 +157,21 @@ public static class UiTests
             var rich = Walk(guide).OfType<RichTextBox>().Single(); rich.Select(0, 1);
             Check("guide title has visible heading style and contents label", rich.SelectionFont.Bold && rich.SelectionFont.Size > guide.Font.Size && Walk(guide).OfType<Label>().Any(l => l.Text == "Table of contents"));
             Check("HTML guide has linked contents and semantic subheadings", guide.BuildHtml().Contains("href='#chapter-20'") && guide.BuildHtml().Contains("<h3>"));
+            var englishHtml = guide.BuildHtml();
+            Check("HTML guide shows lists, numbered steps and tip/important boxes", englishHtml.Contains("<ul><li>") && englishHtml.Contains("<ol><li>")
+                && englishHtml.Contains("class='tip'><strong>Tip:</strong>") && englishHtml.Contains("class='warn'><strong>Important:</strong>") && !englishHtml.Contains("**"));
+            Walk(guide).OfType<Button>().Single(b => b.Text == "Download videos from YouTube, Instagram, TikTok...").PerformClick();
+            Check("video websites button opens the chapter listing every site", rich.Text.StartsWith("Video websites") && new[] { "YouTube", "Instagram", "Facebook", "X (Twitter)", "TikTok", "LinkedIn",
+                "Vimeo", "Reddit", "Dailymotion", "Twitch", "Kick", "SoundCloud", "Mixcloud", "Bandcamp", "Pinterest", "Tumblr", "Bluesky", "9GAG", "Imgur", "Bilibili", "VK", "OK.ru",
+                "Rumble", "Odysee", "Streamable", "TED", "Loom", "RedGifs" }.All(site => rich.Text.Contains(site)) && rich.Text.Contains("•  RedGifs - "));
+            Check("bullets are drawn as bullets, with the markup removed", rich.Text.Contains("•  YouTube - ") && !rich.Text.Contains("\n- ") && !rich.Text.Contains("**"));
+            var line = rich.Text.IndexOf("•  YouTube"); rich.Select(line, 1);
+            Check("bullet lines are indented", rich.SelectionIndent > 0);
+            Check("tips are labelled", rich.Text.Contains("Tip: In a feed or timeline"));
+            chapters.SelectedIndex = 0;
+            Walk(guide).OfType<Button>().Single(b => b.Text == "Get the most out of Download Craft").PerformClick();
+            Check("quick wins button opens its chapter", rich.Text.StartsWith("Get the most out of Download Craft") && rich.Text.Contains("10. Make it yours"));
+            Check("guide covers MEGA and LinkedIn", chapters.Items.Cast<string>().Contains("MEGA file links") && englishHtml.Contains("LinkedIn videos"));
         }
         var grabbed = manager.Items[0]; grabbed.Description = "Grabber: Local samples"; main.RefreshList(true);
         categories.SelectedNode = categories.Nodes["grabber"];
@@ -247,7 +268,7 @@ public static class UiTests
             var chapters = Walk(guide).OfType<ListBox>().Single();
             var body = Walk(guide).OfType<RichTextBox>().Single();
             var search = Walk(guide).OfType<TextBox>().Single();
-            Check("Arabic guide loads all 21 translated chapters", chapters.Items.Count == 21 && chapters.Items.Cast<string>().All(t => t.Any(ch => ch >= '\u0600' && ch <= '\u06ff')));
+            Check("Arabic guide loads all 24 translated chapters", chapters.Items.Count == 24 && chapters.Items.Cast<string>().All(t => t.Any(ch => ch >= '\u0600' && ch <= '\u06ff')));
             Check("Arabic guide displays translated content", body.Text.Contains("تنزيل الملفات"));
             Check("Arabic guide reading and search direction", body.RightToLeft == RightToLeft.Yes && search.RightToLeft == RightToLeft.Yes && search.PlaceholderText == Theme.T("Search the guide..."));
             Native.Capture(guide.Handle, Path.Combine(output, "arabic-guide.png"));
@@ -255,20 +276,23 @@ public static class UiTests
             Check("translated first-download button navigates to its chapter", chapters.SelectedIndex == 1 && body.Text.Contains("انسخ رابطًا"));
             chapters.SelectedIndex = 0;
             Walk(guide).OfType<Button>().Single(b => b.Text == "تنزيلات للتدريب").PerformClick();
-            Check("translated practice button opens practice chapter", chapters.SelectedIndex == 19);
+            Check("translated practice button opens practice chapter", chapters.SelectedIndex == 22);
+            chapters.SelectedIndex = 0;
+            Walk(guide).OfType<Button>().Single(b => b.Text == "نزّل الفيديو من YouTube وInstagram وTikTok...").PerformClick();
+            Check("translated video websites button opens its chapter with labelled tips", chapters.SelectedIndex == 9 && body.Text.Contains("•  RedGifs - ") && body.Text.Contains("نصيحة: "));
             search.Text = "البصمة";
-            Check("Arabic search finds translated chapter content", chapters.Items.Count > 0 && chapters.Items.Count < 21);
+            Check("Arabic search finds translated chapter content", chapters.Items.Count > 0 && chapters.Items.Count < 24);
             search.Text = "no-such-chapter-987654321";
             Check("empty search clears chapter actions and explains result", chapters.Items.Count == 0 && body.Text == Theme.T("No matching chapters.") && !Walk(guide).OfType<Button>().Any(b => b.Text == "جرّب تنزيلًا مع التحقق من البصمة"));
             string html = guide.BuildHtml();
             File.WriteAllText(Path.Combine(output, "guide-ar.html"), html);
-            Check("Arabic print export includes every chapter with RTL and no internal actions", html.Contains("lang='ar' dir='rtl'") && html.Split("<section>").Length == 22 && System.Net.WebUtility.HtmlDecode(html).Contains("حل المشكلات") && !html.Contains("@ practice:"));
-            search.Clear(); chapters.SelectedIndex = 12;
+            Check("Arabic print export includes every chapter with RTL and no internal actions", html.Contains("lang='ar' dir='rtl'") && html.Split("<section>").Length == 25 && System.Net.WebUtility.HtmlDecode(html).Contains("حل المشكلات") && System.Net.WebUtility.HtmlDecode(html).Contains("<strong>مهم:</strong>") && !html.Contains("@ practice:"));
+            search.Clear(); chapters.SelectedIndex = 15;
             manager.Settings.Language = "en"; Theme.Configure(manager.Settings); Theme.Apply(guide);
-            Check("an open guide switches back to English and keeps the chapter", !guide.RightToLeftLayout && chapters.SelectedIndex == 12 && body.Text.Contains("checksum") && body.RightToLeft == RightToLeft.No && search.PlaceholderText == "Search the guide...");
-            Check("English print export retains all chapters", guide.BuildHtml().Contains("lang='en' dir='ltr'") && guide.BuildHtml().Split("<section>").Length == 22);
+            Check("an open guide switches back to English and keeps the chapter", !guide.RightToLeftLayout && chapters.SelectedIndex == 15 && body.Text.Contains("checksum") && body.RightToLeft == RightToLeft.No && search.PlaceholderText == "Search the guide...");
+            Check("English print export retains all chapters", guide.BuildHtml().Contains("lang='en' dir='ltr'") && guide.BuildHtml().Split("<section>").Length == 25);
             manager.Settings.Language = "ar"; Theme.Configure(manager.Settings); Theme.Apply(guide);
-            Check("an open guide switches to Arabic again", chapters.SelectedIndex == 12 && body.Text.Contains("البصمة") && guide.Text == Theme.T("User Guide - Download Craft"));
+            Check("an open guide switches to Arabic again", chapters.SelectedIndex == 15 && body.Text.Contains("البصمة") && guide.Text == Theme.T("User Guide - Download Craft"));
         }
         using (var address = new AddUrlForm()) { address.Show(main); Application.DoEvents(); Check("Arabic address input stays left to right", Walk(address).OfType<TextBox>().All(t => t.RightToLeft == RightToLeft.No)); }
         manager.Settings.Theme = "light"; manager.Settings.Language = "en"; Theme.Configure(manager.Settings); Theme.Apply(main);

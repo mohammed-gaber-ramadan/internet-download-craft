@@ -62,12 +62,14 @@
   "Finish the streaming download before moving it.": "أكمل تنزيل الفيديو المتدفق قبل نقله.",
   "The destination already exists.": "الوجهة موجودة بالفعل.",
   "The downloaded file could not be found.": "تعذر العثور على الملف المنزّل.",
-  "C#/.NET is the primary product and the only version receiving further development. Python is being retired. Next: connection reuse and more languages. Later: live recording, subtitles and extension publishing.": "تطبيق C#/.NET هو المنتج الأساسي والنسخة الوحيدة التي سيستمر تطويرها. يجري إيقاف نسخة Python. لاحقًا: إعادة استخدام الاتصالات ولغات إضافية، ثم تسجيل البث والترجمة ونشر إضافات المتصفحات.",
   "{0} downloads · {1} active · {2} complete": "{0} تنزيلات · {1} نشطة · {2} مكتملة",
   "More commands": "المزيد من الأوامر",
   "Subtitles": "الترجمة",
   "None": "بدون",
   "Selected subtitles are saved beside the video as a .vtt file.": "تُحفظ الترجمة المختارة بجانب الفيديو في ملف بصيغة .vtt.",
   "MEGA quota reached": "تم بلوغ حصة النقل لدى MEGA",
-  "MEGA has temporarily stopped transfers because its quota was reached. Download Craft cannot bypass this limit. Your saved progress is kept. Wait until MEGA allows transfers again, then click Resume.": "أوقفت MEGA النقل مؤقتًا بسبب بلوغ الحصة المسموح بها. لا يستطيع Download Craft تجاوز هذا الحد. تم الاحتفاظ بالتقدم المحفوظ. انتظر حتى تسمح MEGA بالنقل مجددًا، ثم اضغط استئناف."
+  "MEGA has temporarily stopped transfers because its quota was reached. Download Craft cannot bypass this limit. Your saved progress is kept. Wait until MEGA allows transfers again, then click Resume.": "أوقفت MEGA النقل مؤقتًا بسبب بلوغ الحصة المسموح بها. لا يستطيع Download Craft تجاوز هذا الحد. تم الاحتفاظ بالتقدم المحفوظ. انتظر حتى تسمح MEGA بالنقل مجددًا، ثم اضغط استئناف.",
+  "Coming next: automatic updates of Download Craft itself, and the browser extension in the Chrome and Edge stores so it installs and updates with one click.": "القادم: تحديث Download Craft نفسه تلقائيًا، ونشر إضافة المتصفح في متجري Chrome وEdge لتثبيتها وتحديثها بضغطة واحدة.",
+  "Tip:": "نصيحة:",
+  "Important:": "مهم:"
 }

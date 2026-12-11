@@ -1,18 +1,21 @@
 
 = Welcome to Download Craft | app_logo
-The C#/.NET Windows application is the primary product and the only version receiving further development. The Python version is being retired.
-
-Download Craft is a download manager: it fetches files from the internet using parallel connections where supported, keeps every download organised, and lets you pause, resume and schedule them.
+Download Craft is a download manager. It downloads files and videos from the internet faster, keeps them organised, and lets you pause, resume and schedule them.
 == What it does for you
-- **Parallel downloads.** Each file is split into parts that are fetched over several connections at the same time. When one connection finishes its part, it helps the slowest one, so all of them stay busy until the end.
-- **Resume supported files.** If your internet drops, the computer restarts or you press Stop, a resumable file can continue later from where it stopped. Servers without range support restart from the beginning.
-- **Catches downloads from your browser** (Chrome, Edge and Firefox), including videos playing on web pages.
+- **Faster downloads.** Each file is split into parts that download over several connections at the same time.
+- **Never start over.** If your internet drops, the computer restarts or you press Stop, a download can continue from where it stopped (when the website allows it).
+- **Videos from 28 websites.** One button on the video player downloads from YouTube, Instagram, Facebook, X (Twitter), TikTok, LinkedIn, Vimeo, Reddit and many more.
+- **Works with your browser.** Chrome, Edge and Firefox hand their downloads to Download Craft automatically.
 - **Keeps things tidy.** Files are sorted into folders by type: Compressed, Documents, Images, Music, Programs and Video.
 - **Works while you're away.** Queues, a scheduler, and an option to turn the computer off when everything is done.
-- **Checks your files.** A virus check after each download, and checksum checking to prove a file is intact.
+- **Keeps you safe.** A virus check after each download, and checksums that prove a file arrived intact.
 == How to use this guide
-Pick a chapter on the left, or type a word in the search box at the top-left. Use **Previous** and **Next** at the bottom to read it like a book. Grey buttons like the one below do the thing being explained, so you can try it straight away.
+1. Pick a chapter on the left, or type a word in the **search box** at the top-left.
+2. Use **Previous** and **Next** at the bottom to read it like a book.
+3. The buttons under a chapter do the thing being explained, so you can try it straight away.
 @ chapter:first | Start with: Your first download | 1 minute
+@ chapter:tips | Get the most out of Download Craft | 10 quick wins
+@ chapter:videos | Download videos from YouTube, Instagram, TikTok... | 28 websites
 @ chapter:practice | Practice downloads | safe test files for every feature
 > Press **F1** anywhere in Download Craft to open this guide again. To print it or read it in your web browser, press **Open as web page** at the bottom.
 
@@ -27,7 +30,34 @@ Pick a chapter on the left, or type a word in the search box at the top-left. Us
 2. Paste or type the address, then press **OK**.
 3. Press **Start Download**.
 @ practice:image | Try it: download a NASA photo (1.8 MB) | public domain picture
-> The link must point to the file itself (it usually ends in `.zip`, `.exe`, `.pdf`, `.mp4`...). For links that open a web page first, use the browser extension (chapter **Catching downloads from your browser**).
+> The link must point to the file itself (it usually ends in `.zip`, `.exe`, `.pdf`, `.mp4`...). For links that open a web page first, and for videos, use the browser extension (chapter **Catching downloads from your browser**).
+
+= Get the most out of Download Craft | app_logo | tips
+Ten quick wins. Each one takes a minute and makes every download after it easier.
+== 1. Add the browser extension
+Your browser then hands every download to Download Craft, and video players get a **Download this video** button. See **Catching downloads from your browser**.
+@ browser | Open Browser integration | steps for Chrome, Edge and Firefox
+== 2. Download videos with one click
+On YouTube, Instagram, Facebook, X, TikTok, LinkedIn and 22 more websites: play the video, click **Download this video**, pick a quality or **MP3 audio**. See **Video websites**.
+== 3. Stay signed in to your websites
+Videos that only signed-in people can see (common on Instagram, Facebook and X) download when you are signed in to that website in the same browser.
+== 4. Keep Download Craft in the tray
+Closing the window keeps it running next to the clock, so your browser can always hand downloads over. Turn on **Start with Windows** in **Tasks > Install shortcuts**.
+== 5. Let it choose the connections
+Leave **Automatic connections** on (**Options > Connection**). It finds the fastest number for each website by itself.
+== 6. Download big files at night
+Press **Download Later** for large files, then let the **Scheduler** start the queue at night and even turn the computer off when done.
+@ scheduler | Open the Scheduler |
+== 7. Grab many files at once
+**Batch** downloads numbered files (photo001 to photo120). **Grabber** finds every PDF, picture or video on a website. In the browser, right-click a page and choose **Download all links with Download Craft**.
+== 8. Check what you download
+Turn on the virus check and checksum checking in **Options > Video and safety**.
+== 9. Find anything you ever downloaded
+**History** (Ctrl+H) remembers every finished download, even after you remove it from the list, with statistics about your downloads.
+@ history | Open the download history |
+== 10. Make it yours
+Choose **Light** or **Dark** and **English** or **العربية** in **View**. Use the floating speed window to watch downloads while you work.
+> After every Download Craft update, reload the browser extension (chrome://extensions > reload icon) so the app and the extension stay in step.
 
 = The main window | folder_all
 == The toolbar
@@ -56,10 +86,12 @@ The bottom line tells you what is happening ("Downloading 2 file(s)") and, on th
 == 1. Copy a link (automatic)
 Copy any link to a file and Download Craft offers to download it. Turn this off in **Options > General** if you don't want it.
 == 2. Add URL
-Toolbar **Add URL** (Ctrl+N). Tick **Use authorization** when the site needs a user name and password.
+Toolbar **Add URL** (Ctrl+N). Tick **Use authorization** when the site needs a user name and password. A complete MEGA file link (with the part after #) works here too.
 == 3. From your browser
-With the browser extension installed, clicking a download link in Chrome, Edge or Firefox opens Download Craft's window instead of the browser's own download. See the chapter **Catching downloads from your browser**.
-== 4. Batch download (many similar files)
+With the browser extension installed, clicking a download link in Chrome, Edge or Firefox opens Download Craft's window instead of the browser's own download. See **Catching downloads from your browser**.
+== 4. Video button
+Play a video and click **Download this video** on the player. See **Downloading videos** and **Video websites**.
+== 5. Batch download (many similar files)
 Use **Batch** when files are numbered, like `photo001.jpg` to `photo120.jpg`:
 1. Press **Batch**.
 2. Type the address with a `*` where the number goes: `https://example.com/photos/photo*.jpg`.
@@ -67,9 +99,9 @@ Use **Batch** when files are numbered, like `photo001.jpg` to `photo120.jpg`:
 4. Press **Preview**, then **Add to queue**.
 The second tab, **List of addresses**, accepts any list of links, one per line. **Tasks > Add batch download from clipboard** fills it from copied text.
 @ practice:batch | Try it: add a list of practice files | opens the Batch window
-== 5. Grabber (every file on a page)
-See the chapter **Grabbing all files from a website**.
-== 6. Import a list
+== 6. Grabber (every file on a page)
+See **Grabbing all files from a website**.
+== 7. Import a list
 **Tasks > Import download links** reads a text file with one address per line. **Tasks > Export download links** saves yours.
 == The Download File Info window
 - **Category** decides the folder. Tick **Remember this path** to always use a folder you chose for that category.
@@ -109,7 +141,7 @@ The Download Craft extension connects your browser to the app. Once it is added:
 - Clicking a download link sends it to Download Craft automatically (before the browser saves anything).
 - Right-clicking a link, picture or video shows **Download with Download Craft**.
 - Right-clicking a page shows **Download all links with Download Craft**.
-- Videos get a **Download this video** button (see **Downloading videos**).
+- Video players get a **Download this video** button (see **Downloading videos** and **Video websites**).
 - Your login for the site comes along, so downloads that need you signed in work.
 == Adding the extension to Chrome or Edge
 1. In Download Craft choose **Tasks > Browser integration**.
@@ -120,7 +152,9 @@ The Download Craft extension connects your browser to the app. Once it is added:
 @ browser | Open Browser integration | steps for Chrome, Edge and Firefox
 == Firefox
 In Firefox type `about:debugging`, choose **This Firefox**, press **Load Temporary Add-on** and open `manifest.json` from the Firefox folder shown in the Browser integration window.
-! Firefox removes add-ons loaded this way when it closes. Load it again after restarting Firefox (a signed version that stays installed is on the roadmap).
+! Firefox removes add-ons loaded this way when it closes. Load it again after restarting Firefox.
+== Keep the extension up to date
+After you update Download Craft, open `chrome://extensions` (or `edge://extensions`) and press the reload icon on **Download Craft Integration**, then refresh your open pages. The card shows the extension's version (1.6.1 or later for video websites). If you loaded it from an older app folder, remove it and load the new app's folder instead.
 == The extension's button
 Click the Download Craft button in the browser's toolbar to see whether the app is connected, the videos found on the current page, and two settings:
 - **Catch downloads automatically** - turn it off to let the browser download files itself for a while.
@@ -128,27 +162,76 @@ Click the Download Craft button in the browser's toolbar to see whether the app 
 > Download Craft must be running (it can sit in the tray) for the browser to hand downloads over. If it isn't, the browser simply downloads the file itself.
 
 = Downloading videos | Video
-== Videos on web pages
+There are two kinds of video download. On the 28 **video websites** (YouTube, Instagram, TikTok...) the button shows a quality menu: see the next chapter. On any **other website**, the button downloads the video file or stream the browser is playing, as explained here.
+== Videos on other web pages
 1. Play the video for a few seconds.
 2. A blue **Download this video** button appears at the top-right of the video. Click it.
 3. If the page has several videos, pick one from the little menu.
 4. Download Craft opens the **Download video** window.
 The browser's Download Craft button also lists the videos found on the page, and its badge shows how many.
-== Subtitles
-When an HLS video offers subtitles, choose one language in **Subtitles**, or leave **None**. Continuous on-demand WebVTT tracks are supported. The caption pieces pause and resume with the video, and are saved as a separate UTF-8 **.vtt** file beside it; ffmpeg is not required. Open that file in your video player to enable captions. **Properties** shows its saved path. Existing caption files are preserved. DASH text tracks, embedded captions, TTML and subtitle discontinuities are not supported in this increment.
 == Choosing the quality
 Most sites stream videos in many small pieces and several qualities. The **Download video** window lists them with **Resolution**, **Bit rate** and **Estimated size**: pick one, choose the **Audio** (language) if there is a choice, check **Save As** and press **Start Download**. The pieces are downloaded over many connections at once and joined into one MP4 file.
 @ practice:stream | Try it: a public test video stream | Big Buck Bunny, choose any quality
+== Subtitles
+When a streamed (HLS) video offers subtitles, choose a language in **Subtitles**, or leave **None**. The subtitles are saved as a separate **.vtt** file beside the video; open it in your video player to show captions. **Properties** shows where it was saved.
 == Good to know
 - **ffmpeg** (a free video tool) is used when it is installed, to save MP4 files and join separate picture and sound. Without it, most videos are still joined; some are saved as `.ts`, which VLC and most players open. See **Options > Video and safety**.
-- Videos protected against copying (DRM), such as on Netflix or Disney+, and live broadcasts are not downloaded. Access restrictions remain in place.
-== YouTube from the player button
-Reload extension 1.6.0, refresh the YouTube page, and keep the desktop app open. Click the existing **Download this video** button, wait for **Finding available formats…**, and choose a video quality (MKV with sound) or **MP3 audio**. You do not need to copy a link. Mix and playlist parameters are removed: this button queues only the current video, including after changing videos in the same tab.
-The JavaScript runtime is included. On first use, the app prepares yt-dlp and FFmpeg automatically from their upstream releases and checks their SHA256 manifests. Allow HTTPS access to GitHub; this may take several minutes. An unavailable/private, protected or restricted video shows a specific error. Cancel in the status window stops the job and its conversion, removes its temporary files and keeps finished files. Retrying a YouTube job starts it again.
-== Instagram, Facebook, X, TikTok and other video sites
-The same **Download this video** button works on Instagram, Facebook, X (Twitter), TikTok, Vimeo, Reddit, Dailymotion, Twitch (clips and past broadcasts), SoundCloud, Pinterest, Tumblr, Bilibili, Streamable, Rumble, Bluesky, Kick, VK, OK.ru, Imgur, 9GAG, Odysee, Mixcloud, Bandcamp, TED and Loom. Reload extension 1.6.0, refresh the page, keep the desktop app open, then play the video and click the button. In a feed, the button finds the post you clicked. Choose a quality (MP4 with sound when the site offers it) or **MP3 audio**; music sites such as SoundCloud offer MP3.
-Many Instagram, Facebook and X videos are only shown to signed-in people. Sign in to the site in the same browser: the extension hands your sign-in for that site, and only that site, to Download Craft so it can see the same video you see. Private, protected (DRM) and live videos are not downloaded. When a site refuses, the menu says why and still lists any video files the browser saw on the page. A post with several videos offers its first video.
+- Videos protected against copying (DRM), such as on Netflix or Disney+, and live broadcasts are not downloaded.
+
+= Video websites: YouTube, Instagram, TikTok and more | Video | videos
+On these websites, **Download this video** asks the website for every available quality, so you choose exactly what you want, including **MP3 audio**.
+== How to download
+1. Make sure Download Craft is open (the tray icon is enough) and the extension is **1.6.1** or later.
+2. Open the video's page and play the video for a moment.
+3. Click **Download this video** on the player.
+4. Wait for **Finding available formats…** (a few seconds).
+5. Pick a quality, for example **1080p video + audio (MP4)**, or **MP3 audio**.
+6. The download appears in the list with its progress. Pause, cancel and History work as for any file.
+> In a feed or timeline (X, Instagram, Facebook, TikTok, Reddit...), the button downloads the post you clicked, not the whole page. You don't need to copy any link.
+== The supported websites
+- **YouTube** - videos and Shorts in every quality (MKV with sound), or MP3 audio.
+- **Instagram** - Reels, video posts, carousel videos; MP4 or MP3.
+- **Facebook** - video posts, Reels, Watch videos and fb.watch links; MP4 or MP3.
+- **X (Twitter)** - videos and GIF-videos in posts and timelines; MP4 or MP3.
+- **TikTok** - videos from video pages and the For You feed; MP4 or MP3.
+- **LinkedIn** - videos in posts, feeds and promoted posts; MP4 (see below).
+- **Vimeo** - public videos, also when embedded in other websites.
+- **Reddit** - video posts and GIFs, with sound. The menu opens at once with the video stream and ready MP4 files; **More formats and MP3 audio…** looks up the rest.
+- **Dailymotion** - videos (also dai.ly links).
+- **Twitch** - clips and past broadcasts (not live streams).
+- **Kick** - clips and past broadcasts (not live streams).
+- **SoundCloud**, **Mixcloud**, **Bandcamp** - music as MP3 audio.
+- **Pinterest** - video Pins (also pin.it links).
+- **Tumblr**, **Bluesky**, **9GAG**, **Imgur** - videos and GIF-videos in posts.
+- **Bilibili**, **VK**, **OK.ru**, **Rumble**, **Odysee**, **Streamable** - videos.
+- **TED** - talks. **Loom** - shared videos.
+- **RedGifs** - short videos, also when shown inside Reddit posts.
+== Signed-in videos
+Many Instagram, Facebook and X videos are only shown to people who are signed in. Sign in to the website in the same browser, refresh the page, and click the button again. The extension gives your sign-in for **that website only** to Download Craft on your computer, so it can see the same video you see. It is never sent anywhere else.
+== LinkedIn videos
+On LinkedIn the button reads the video your browser is playing. Play it for a few seconds, then click **Download this video**. When LinkedIn offers several qualities (for example **MP4 file 720p** and **360p**), pick one from the menu; when several feed videos are loaded, the one you clicked is chosen when it can be recognised.
+== When a website says no
+The menu explains what happened:
+- **"...only shows this video to signed-in people"** - sign in to the site in this browser and try again.
+- **"...is limiting requests"** - the website wants you to wait; try again in a few minutes.
+- **"unavailable, private, removed"** or **"DRM-protected"** - the video can't be downloaded.
+- **"Live and upcoming videos are not supported"** - wait until the broadcast has ended and is saved.
+- **"Update the Download Craft desktop app"** - the extension is newer than the app; install the latest app.
+When a site refuses, the menu also lists any video files the browser saw on the page, so you may still be able to save it. A post with several videos offers its first video.
+== The video tools
+The first video download prepares free video tools (yt-dlp and FFmpeg) from their official releases; this can take a few minutes and needs internet access to GitHub. Websites change often, so Download Craft also updates these tools by itself once a week. Every download is checked against its published checksum. If an update can't be fetched, the working copy is kept.
 ! Only download videos you have the right to keep: your own, freely licensed ones, or ones the site allows you to download.
+
+= MEGA file links | Compressed
+Download Craft downloads public **MEGA** file links itself: it decrypts the file on your computer, checks it is intact, and can pause and resume like any download.
+== How to download from MEGA
+1. Make sure the browser extension is installed, **Catch downloads automatically** is on, and **Ignore files smaller than** is **0**.
+2. Open the MEGA file page and click MEGA's own **Download** button.
+3. Download Craft takes over the download.
+Or copy the complete MEGA link, including the part after `#` (the key), and use **Add URL**.
+== Transfer limit (quota)
+MEGA limits how much each person may download for free. When that limit is reached, the download pauses with an explanation instead of failing. Everything downloaded so far is kept: press **Resume** later, even after restarting the computer.
+> MEGA folders and password-protected links are not supported yet; open the folder and download each file.
 
 = Queues and the Scheduler | queue
 A queue is a waiting line: files in it are downloaded one after another (or a few at a time), so they don't fight for your connection.
@@ -205,6 +288,8 @@ The files go into the main queue, which starts at once; they are also listed und
 = Safety: virus check and checksums | Documents
 == Virus check
 When **Options > Video and safety > Scan downloaded files with Windows Defender** is enabled, files with risky extensions are scanned after downloading. The completion window and Properties show the scanner result. Keep Windows Defender updated; a failed or unavailable scan is not a clean result.
+== What is a checksum?
+A checksum is a short code calculated from a file's content (MD5, SHA-1, SHA-256 or SHA-512). When it matches the code the publisher shows, the file arrived exactly as published.
 == Check a file after downloading
 1. Select a completed file and choose **File > Verify checksum** or use the completion window's checksum button.
 2. Wait for MD5, SHA-1 and SHA-256 to be calculated.
@@ -213,9 +298,8 @@ When **Options > Video and safety > Scan downloaded files with Windows Defender*
 1. Add the file using **Download Later** so it remains stopped.
 2. Open **Properties**, paste its checksum into **Expected checksum**, then press **OK**.
 3. Enable **Verify supplied checksums after download** in **Options > Video and safety**, then resume the file.
-The expected-checksum field accepts MD5, SHA-1, SHA-256 or SHA-512. Practice buttons can supply the expected value for you.
 @ practice:checksum | Try it: a download with a checksum check | a 30 MB test video
-! If a checksum does not match, do not open the file. Verify the source and download it again. A checksum only establishes a match to the supplied value; it does not prove a file is safe.
+! If a checksum does not match, do not open the file. Verify the source and download it again. A checksum only proves a match to the supplied value; it does not prove a file is safe.
 
 = Proxy and network settings | Programs
 A proxy is a server your connection passes through. Most people can keep the Windows default.
@@ -223,11 +307,11 @@ A proxy is a server your connection passes through. Most people can keep the Win
 2. Select **Use the Windows proxy settings**, **No proxy**, **HTTP proxy** or **SOCKS5 proxy**.
 3. For a manual proxy, enter its **Address** and **Port**, then press **OK**.
 4. Try a download. If it fails, review the address and port or restore the Windows setting.
-Loopback addresses stay direct. FTP supports SOCKS5, but not HTTP proxying. Manual proxy login and a custom bypass list are not exposed in this native version; ask your network administrator about a suitable Windows proxy configuration.
+Loopback addresses stay direct. FTP supports SOCKS5, but not HTTP proxying. Ask your network administrator for the right proxy details.
 @ options:Proxy | Open Connection and proxy settings |
 
 = Getting the best speed | resume
-- **Automatic connections** (on by default): the engine starts at 8 connections and adjusts within its automatic range or the maximum you choose. When more stop helping, or the server says it is busy, it settles on the best number. The progress window's **Connections** line shows what it chose and why.
+- **Automatic connections** (on by default): the engine starts at 8 connections and adjusts by itself. When more stop helping, or the server says it is busy, it settles on the best number. The progress window's **Connections** line shows what it chose and why.
 - Turn this off in **Options > Connection** to always use exactly the number you set (up to 32).
 - New connections to the same website reuse the previous secure session, so they start faster.
 - More connections help most when the server limits the speed of each connection, which many do. If your internet line is already full with one connection, more won't make it faster.
@@ -257,12 +341,12 @@ Turn the history off in **Options > Video and safety**.
 == Dark look
 Use **View > Theme** or **Options > Appearance** to choose **Light**, **Dark** or **System**. Changes apply immediately to open windows.
 == Languages
-Use **View > Language** or **Options > Appearance** to choose English or Arabic. Menus, ribbon, categories, all configuration tabs and all 21 guide chapters update without restarting. Arabic guide reading, search and HTML export use right-to-left layout. URLs, paths and hashes retain their normal direction. Some detailed engine/tool messages may still use English.
+Use **View > Language** or **Options > Appearance** to choose English or Arabic. Menus, toolbar, settings and this whole guide switch without restarting, and Arabic reads right to left. Addresses, paths and checksums keep their normal direction. Some detailed messages from websites or tools may stay in English.
 == Secure websites
-The native Windows networking stack checks HTTPS certificates. Expired, mismatched or untrusted certificates may prevent a download; verify the address and your computer's date and consult your network administrator.
+Download Craft checks HTTPS certificates like your browser. Expired, mismatched or untrusted certificates may prevent a download; check the address and your computer's date, or ask your network administrator.
 
 = All settings explained | Documents
-1. Press **Options** on the ribbon.
+1. Press **Options** on the toolbar.
 2. Choose one of the five tabs below and change the settings you need.
 3. Press **OK** to save and apply, or **Cancel** to leave your changes.
 == General
@@ -272,16 +356,16 @@ Maximum connections (1–32), automatic connection selection, the global speed l
 == Save To
 Default folder, separate category folders and clearing remembered category paths. Clearing remembered paths happens immediately and does not delete files.
 == Appearance
-Light, Dark or System theme; English or Arabic; floating speed window. Language changes refresh open windows and menus. Arabic reads right to left; addresses, paths and hashes retain their normal direction.
+Light, Dark or System theme; English or Arabic; floating speed window.
 == Video and safety
-Browser video button, MP4 conversion, use of ffmpeg and its optional path, supplied-checksum verification, Windows Defender scanning and download history. Leave the ffmpeg path blank to locate it automatically.
+Browser video button, MP4 conversion, use of ffmpeg and its optional path, supplied-checksum verification, Windows Defender scanning and download history. Leave the ffmpeg path blank to find it automatically.
 == Other controls
-**View > Show categories** and **View > Toolbar** hide/show the panels. **View > Arrange downloads by** sorts the list; repeat a choice to reverse order. Startup and shortcuts are in **Tasks > Install shortcuts**. File categories use built-in extension rules.
+**View > Show categories** and **View > Toolbar** hide/show the panels. **View > Arrange downloads by** sorts the list; repeat a choice to reverse order. Startup and shortcuts are in **Tasks > Install shortcuts**.
 @ options:General | Open Options |
 
 = Keyboard and mouse shortcuts | Documents
 == Main window
-F1 — open the User Guide (also available in native tool windows).
+F1 — open the User Guide (also in tool windows).
 Ctrl+N — add a URL.
 Ctrl+F — find the next download by name, address or description in the current category.
 Ctrl+H — open download history.
@@ -301,9 +385,9 @@ Alt+F4 — close a window. Closing the main window may keep downloads running in
 == Move or rename a download
 1. Stop the download and its queue.
 2. Select it and choose **File > Move/Rename** (also in the right-click menu).
-3. Enter the full destination path and press **OK**. Existing files are never overwritten. A partial file retains its downloaded ranges; streaming videos must finish before being moved.
+3. Enter the full destination path and press **OK**. Existing files are never overwritten. A partial file keeps its downloaded parts; streamed videos must finish before being moved.
 
-= Practice downloads (try every feature) | Music
+= Practice downloads (try every feature) | Music | practice
 These test files are free, safe and made for testing. Each button opens the usual window, so you also learn the steps.
 @ practice:image | Picture from NASA (1.8 MB) | public domain
 @ practice:video_file | Video file, 30 MB, with a checksum check | Big Buck Bunny test clip
@@ -317,6 +401,7 @@ These test files are free, safe and made for testing. Each button opens the usua
 3. Download the same file with 1 and with 8 connections (Options > Connection) and compare the speed.
 4. Right-click a finished file and choose **Verify checksum**.
 5. Add the FTP file to the **Synchronization queue** and press **Check now** in the Scheduler.
+6. Play any YouTube video, click **Download this video** and choose **MP3 audio**.
 
 = Troubleshooting and questions | folder
 == The download stays at "Connecting..."
@@ -327,13 +412,18 @@ That server doesn't allow continuing. The file still downloads, but over one con
 403: the site refuses (the link may have expired, or need a login: catch it from the browser so your login comes along, or use **Refresh download address**). 404: the file isn't there.
 == The browser doesn't hand over downloads
 Make sure Download Craft is running (tray icon), the extension is added and **Catch downloads automatically** is on in its button. After updating Download Craft, press the reload icon of the extension in `chrome://extensions`.
+== There is no "Download this video" button
+Play the video for a few seconds and move the mouse over it. Check that the extension is loaded and up to date, that **Options > Video and safety** has the browser video button turned on, and refresh the page after reloading the extension.
+== The video menu shows a message instead of qualities
+Read the message: it says what the website answered. The most common fix is to sign in to the website in the same browser and refresh the page. See **Video websites > When a website says no**.
+== The first video download takes long
+The first time, Download Craft prepares its video tools (a few minutes). After that, **Finding available formats…** normally takes a few seconds, because Download Craft asks the website for every quality it has; busy websites can take longer. Once a week it may also spend a moment updating its tools. On Reddit the menu opens at once.
 == "This video is protected (DRM)"
 The site protects the video against copying, and Download Craft respects that.
 == A site's secure address is refused
 Download Craft asks Windows to check certificates it can't confirm itself, as browsers do. If a site is still refused, its certificate really is expired, issued for another name, or not trusted: don't download from it unless you know why.
 == Where are the settings and the list stored?
-The installed app keeps settings and history in `%APPDATA%\DownloadCraft`. The portable ZIP uses a `Data` folder beside Download Craft.exe when `portable.flag` is present. Extract the whole ZIP to a writable folder; keep all runtime and extension files together. Downloads use your chosen folders (Windows Downloads by default); existing job paths need valid locations when moving between computers. Share the original ZIP, not a used Data folder: it can contain private links and cookies. The release installer and ZIP include .NET; the developer publish still uses the installed desktop runtime.
+The installed app keeps settings and history in `%APPDATA%\DownloadCraft`. The portable ZIP uses a `Data` folder beside Download Craft.exe. Extract the whole ZIP to a writable folder and keep all its files together. Share the original ZIP, not a used Data folder: it can contain private links and sign-ins.
+== Moving from the older Python version
+Ordinary file downloads from the older Python version are imported once. Its unfinished streaming-video downloads are not: finish them there, or add their links again here.
 @ roadmap | What's coming next (roadmap) |
-
-== Migration and supported product
-The C#/.NET Windows app is the only actively developed version. Existing ordinary Python file jobs import once. Legacy streaming-video jobs and their partial caches are not imported; finish them in the retiring app or add their original links again in C#. Keep legacy data until this is resolved.

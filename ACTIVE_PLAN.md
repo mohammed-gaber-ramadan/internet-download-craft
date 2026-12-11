@@ -1,5 +1,7 @@
 # Active plan — native Windows product
 
+11 December 2026: release 3.4.1 / extension 1.6.1: rewritten English/Arabic guide (quick wins, video websites, MEGA chapters; readable guide window), RedGifs support, instant Reddit video menu, owner-confirmed working. Packages in releases/3.4.1, notes in docs/release-notes-3.4.1.md. Merged to local main with tag v3.4.1; not pushed.
+
 11 December 2026: release 3.4.0 / extension 1.6.0 adds video downloads from 26 websites (Instagram, Facebook, X, TikTok, Vimeo, Reddit and more) through the player button, plus a weekly verified extractor refresh. Packages in releases/3.4.0, notes in docs/release-notes-3.4.0.md, checks in VERIFICATION.md. Merged to local main with tag v3.4.0; not pushed.
 
 9 December 2026: release 3.3.6 / extension 1.5.3 fixes LinkedIn detection for the real dms.licdn.com/playlist/vid addresses (owner confirmed on live LinkedIn). Packages in releases/3.3.6, notes in docs/release-notes-3.3.6.md, checks in VERIFICATION.md. Merged to local main with tag v3.3.6; not pushed.

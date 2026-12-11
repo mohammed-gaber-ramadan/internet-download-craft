@@ -429,7 +429,7 @@ const SITES = [
   ["Streamable", ["streamable.com"]], ["Rumble", ["rumble.com"]], ["Bluesky", ["bsky.app"]], ["Kick", ["kick.com"]],
   ["VK", ["vk.com", "vkvideo.ru"]], ["OK.ru", ["ok.ru"]], ["Imgur", ["imgur.com"]], ["9GAG", ["9gag.com"]],
   ["Odysee", ["odysee.com"]], ["Mixcloud", ["mixcloud.com"]], ["Bandcamp", ["bandcamp.com"]], ["TED", ["ted.com"]],
-  ["Loom", ["loom.com"]],
+  ["Loom", ["loom.com"]], ["RedGifs", ["redgifs.com"]],
 ];
 
 function siteOf(value) {

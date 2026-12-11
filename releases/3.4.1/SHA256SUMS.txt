@@ -1,0 +1,3 @@
+f1b980177aafc808131cb366f18752c0ffa3b4e6ecec3d4bef21ca0b156d1787  Download-Craft-3.4.1-Setup-x64.exe
+975ea89dc16bc817c90852a96e171add79a246517c754ecad9d278d9d9c9aa27  Download-Craft-3.4.1-Portable-x64.zip
+92e23d3c472aebd7ae5360998179ec07d6da78d2f1d8afae520dfa4df2b8bdd9  README.txt

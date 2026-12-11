@@ -16,12 +16,12 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Download Craft Setup")]
 [assembly: AssemblyProduct("Download Craft")]
-[assembly: AssemblyVersion("3.4.0.0")]
-[assembly: AssemblyFileVersion("3.4.0.0")]
+[assembly: AssemblyVersion("3.4.1.0")]
+[assembly: AssemblyFileVersion("3.4.1.0")]
 
 static class Setup
 {
-    const string Version = "3.4.0";
+    const string Version = "3.4.1";
     const string Manifest = "installed-files.txt";
     static string testRoot;
     static string RegPath { get { return testRoot == null ? @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DownloadCraft"

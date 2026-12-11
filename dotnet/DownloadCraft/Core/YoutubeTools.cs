@@ -18,7 +18,8 @@ public static class YoutubeTools
         var bundled = Path.Combine(AppContext.BaseDirectory, "tools", "youtube");
         if (Complete(bundled)) return bundled;
         var target = Path.Combine(Util.DataDir(), "tools", "youtube");
-        progress?.Invoke("Preparing video download tools for first use. This may take a few minutes…");
+        // Only the real first-time setup says so; an installed copy goes straight to the lookup.
+        if (!Complete(target)) progress?.Invoke("Preparing video download tools for first use. This may take a few minutes…");
         await gate.WaitAsync(ct);
         try
         {

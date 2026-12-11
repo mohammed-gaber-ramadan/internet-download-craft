@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.4.1 - 11 December 2026 - easier help, faster Reddit, RedGifs (extension 1.6.1)
+
+- RedGifs: the video button now looks the clip up through the video extractor (watch pages, feeds and RedGifs clips inside Reddit posts). Before, it handed over RedGifs' API playlist, which needs a short-lived access key, so downloads failed with HTTP 403.
+- In-app guide (English and Arabic) reorganised: new chapters "Get the most out of Download Craft" (10 quick wins), "Video websites" (every one of the 28 sites and what it downloads, signed-in videos, LinkedIn, what each refusal message means, weekly video-tool update) and "MEGA file links"; extension update steps; video troubleshooting; developer notes removed from the welcome page.
+- Guide window: real bullets with indentation, indented numbered steps, labelled and coloured Tip/Important notes, spacing between sections, bold text placed correctly, and buttons that jump to the new chapters. "Open as web page" exports proper lists and tip boxes.
+- Reddit: the video button menu opens immediately with what Reddit's player already lists (the v.redd.it stream with sound and ready MP4 files; GIF posts' MP4), and **More formats and MP3 audio…** runs the full lookup on request. Videos drawn inside the player's shadow root are now found on hover, so the button appears reliably. Reddit GIFs (".gif?format=mp4") are saved as .mp4.
+- "Preparing video download tools for first use" is shown only during real first-time setup, not before every lookup.
+- Roadmap note updated (next: automatic app updates and store-published extension).
+
 ## 3.4.0 - 11 December 2026 - video downloads from 26 websites (extension 1.6.0)
 
 - The "Download this video" button now lists qualities (MP4 with sound) or MP3 on Instagram, Facebook, X (Twitter), TikTok, Vimeo, Reddit, Dailymotion, Twitch, SoundCloud, Pinterest, Tumblr, Bilibili, Streamable, Rumble, Bluesky, Kick, VK, OK.ru, Imgur, 9GAG, Odysee, Mixcloud, Bandcamp, TED and Loom, through the same extractor, queue, progress and cancel as YouTube.
