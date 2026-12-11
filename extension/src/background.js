@@ -419,6 +419,70 @@ async function youtubeRequest(msg, sender) {
   }
 }
 
+// Video sites the desktop app reads with its extractor (same list as content.js and the app's Sites.cs).
+const SITES = [
+  ["YouTube", ["youtube.com", "youtu.be"]], ["Instagram", ["instagram.com"]],
+  ["Facebook", ["facebook.com", "fb.watch", "fb.com"]], ["X (Twitter)", ["x.com", "twitter.com"]],
+  ["TikTok", ["tiktok.com"]], ["Vimeo", ["vimeo.com"]], ["Reddit", ["reddit.com", "redd.it"]],
+  ["Dailymotion", ["dailymotion.com", "dai.ly"]], ["Twitch", ["twitch.tv"]], ["SoundCloud", ["soundcloud.com"]],
+  ["Pinterest", ["pinterest.com", "pin.it"]], ["Tumblr", ["tumblr.com"]], ["Bilibili", ["bilibili.com", "bilibili.tv", "b23.tv"]],
+  ["Streamable", ["streamable.com"]], ["Rumble", ["rumble.com"]], ["Bluesky", ["bsky.app"]], ["Kick", ["kick.com"]],
+  ["VK", ["vk.com", "vkvideo.ru"]], ["OK.ru", ["ok.ru"]], ["Imgur", ["imgur.com"]], ["9GAG", ["9gag.com"]],
+  ["Odysee", ["odysee.com"]], ["Mixcloud", ["mixcloud.com"]], ["Bandcamp", ["bandcamp.com"]], ["TED", ["ted.com"]],
+  ["Loom", ["loom.com"]],
+];
+
+function siteOf(value) {
+  try {
+    const h = new URL(value).hostname.toLowerCase().replace(/\.$/, "");
+    for (const [name, domains] of SITES) for (const d of domains) if (h === d || h.endsWith("." + d)) return name;
+  } catch { /* not an address */ }
+  return null;
+}
+
+// A post or video address on a supported site other than YouTube (which keeps its own stricter path).
+function siteUrl(value) {
+  try {
+    const u = new URL(value);
+    const site = siteOf(value);
+    if (u.protocol !== "https:" || u.port || u.username || u.password || !site || site === "YouTube" || u.pathname.length <= 1) return null;
+    u.hash = "";
+    return { site, url: u.href };
+  } catch { return null; }
+}
+
+async function siteRequest(msg, sender) {
+  if (!sender.tab) return { ok: false, error: "Use the button on the video's page." };
+  const target = siteUrl(msg.url);
+  if (!target) return { ok: false, error: "Open the post or video itself, then try again." };
+  let tab = sender.tab;
+  try { tab = await api.tabs.get(sender.tab.id); } catch (e) { /* keep the sender's copy */ }
+  // Only the page (or its player frame) on that same site may ask for one of its videos.
+  if (![sender.url, tab && tab.url].some((u) => siteOf(u || "") === target.site))
+    return { ok: false, error: "The video changed. Click Download this video again." };
+  const info = await ping(true);
+  if (!info) return { ok: false, error: "Download Craft is disconnected. Open the desktop app and try again." };
+  if (!info.siteFormats || !(info.sites || []).includes(target.site))
+    return { ok: false, error: `Update the Download Craft desktop app to download videos from ${target.site}.` };
+  const paths = {"site-formats":"/youtube/formats", "site-download":"/youtube/download",
+                 "site-result":"/youtube/result", "site-cancel":"/youtube/cancel"};
+  const body = { url: target.url, token: msg.token, choice: msg.choice, job: msg.job };
+  // Signed-in sites (Instagram, Facebook, X...) only show many videos to their own visitors.
+  if (msg.type === "site-formats") { body.cookies = await cookiesFor(target.url); body.userAgent = navigator.userAgent; }
+  try {
+    const r = await fetch(APP + paths[msg.type], {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Desktop request failed");
+    return data;
+  } catch (e) {
+    return { ok: false, error: e.name === "TimeoutError" ? `${target.site} format lookup timed out. Try again.`
+                                                         : "The desktop connection was lost. Open Download Craft and try again." };
+  }
+}
+
 function megaLink(url) {
   try {
     const u = new URL(url);
@@ -431,6 +495,10 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg) return false;
   if (["youtube-formats", "youtube-download", "youtube-result", "youtube-cancel"].includes(msg.type)) {
     youtubeRequest(msg, sender).then(reply, () => reply({ ok: false, error: "Cannot read the current tab. Refresh the page and try again." }));
+    return true;
+  }
+  if (["site-formats", "site-download", "site-result", "site-cancel"].includes(msg.type)) {
+    siteRequest(msg, sender).then(reply, () => reply({ ok: false, error: "Cannot read the current tab. Refresh the page and try again." }));
     return true;
   }
   if (msg.type === "mega-status" || msg.type === "mega-download") {

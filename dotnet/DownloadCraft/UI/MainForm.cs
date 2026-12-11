@@ -737,10 +737,12 @@ public class MainForm : ThemedForm, ILocalizedContent
         if (kind == "youtube")
         {
             var item = M.AddYoutube((string)d["url"], (string)d["pageTitle"], new YoutubeChoice {
-                Format = (string)d["format"], Extension = (string)d["extension"], Label = (string)d["label"] });
+                Format = (string)d["format"], Extension = (string)d["extension"], Label = (string)d["label"],
+                Item = int.TryParse(d["item"]?.ToString(), out var entry) ? entry : 0 },
+                true, (string)d["cookies"], (string)d["userAgent"]);
             if (item.Running && M.Settings.ShowProgressDialog) ShowProgress(item);
             RefreshList(true);
-            Flash("YouTube download added to the queue.");
+            Flash(((string)d["site"] ?? "YouTube") + " download added to the queue.");
             return;
         }
         var headers = new Dictionary<string, string>();

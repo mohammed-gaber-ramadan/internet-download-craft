@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Download Craft Integration",
-  "version": "1.5.3",
+  "version": "1.6.0",
   "description": "Hands downloads, links and videos to the Download Craft download manager for faster downloading.",
   "permissions": [
     "downloads",

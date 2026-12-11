@@ -13,15 +13,15 @@ import tempfile
 import zipfile
 
 APP = Path(__file__).resolve().parents[1]
-RELEASE = APP / "releases/3.3.6"
-SETUP = RELEASE / "Download-Craft-3.3.6-Setup-x64.exe"
-ZIP = RELEASE / "Download-Craft-3.3.6-Portable-x64.zip"
+RELEASE = APP / "releases/3.4.0"
+SETUP = RELEASE / "Download-Craft-3.4.0-Setup-x64.exe"
+ZIP = RELEASE / "Download-Craft-3.4.0-Portable-x64.zip"
 
 def check_payload(folder):
-    assert (folder / "Download Craft.dll").read_bytes() == (APP / "dist/native-3.3.6/Download Craft.dll").read_bytes()
+    assert (folder / "Download Craft.dll").read_bytes() == (APP / "dist/native-3.4.0/Download Craft.dll").read_bytes()
     for browser in ("chromium", "firefox"):
         extension = folder / "extension" / browser
-        assert json.loads((extension / "manifest.json").read_text())["version"] == "1.5.3"
+        assert json.loads((extension / "manifest.json").read_text())["version"] == "1.6.0"
         for name in ("background.js", "content.js", "mega.js", "popup.js", "popup.html"):
             assert (extension / name).read_text(encoding="utf-8") == (APP / "extension/src" / name).read_text(encoding="utf-8"), name
     assert "LinkedIn:" in (folder / "README.txt").read_text()
@@ -73,26 +73,26 @@ def main():
             z.extractall(portable)
         check_payload(portable)
         print("PASS portable archive integrity, required runtime/extensions/notices and no personal/test files", flush=True)
-        old_setup = APP / 'releases/3.3.5/Download-Craft-3.3.5-Setup-x64.exe'
+        old_setup = APP / 'releases/3.3.6/Download-Craft-3.3.6-Setup-x64.exe'
         if old_setup.exists():
             run([old_setup, "--test-install", target], env)
             # Upgrade the actual previous package, retaining a user-owned file and profile.
-            (target / 'upgrade-kept.txt').write_text('keep across 3.3.5 -> 3.3.6')
+            (target / 'upgrade-kept.txt').write_text('keep across 3.3.6 -> 3.4.0')
             profile = base / 'profile'
             profile.mkdir(exist_ok=True)
             (profile / 'upgrade-kept.json').write_text('{"keep":true}')
         run([SETUP, "--test-install", target], env)
         check_payload(target)
         if old_setup.exists():
-            assert (target / 'upgrade-kept.txt').read_text() == 'keep across 3.3.5 -> 3.3.6'
+            assert (target / 'upgrade-kept.txt').read_text() == 'keep across 3.3.6 -> 3.4.0'
             assert (base / 'profile/upgrade-kept.json').read_text() == '{"keep":true}'
-            assert json.loads((target / 'extension/chromium/manifest.json').read_text())['version'] == '1.5.3'
+            assert json.loads((target / 'extension/chromium/manifest.json').read_text())['version'] == '1.6.0'
             assert (target / 'extension/chromium/mega.js').is_file()
-            print('PASS actual 3.3.5 -> 3.3.6 in-place upgrade keeps user files/profile and updates extension', flush=True)
+            print('PASS actual 3.3.6 -> 3.4.0 in-place upgrade keeps user files/profile and updates extension', flush=True)
         registration = base / "uninstall-registration.txt"
         fields = dict(line.split("=", 1) for line in registration.read_text(encoding="utf-8-sig").splitlines())
         assert fields["InstallLocation"] == str(target)
-        assert fields["DisplayVersion"] == "3.3.6"
+        assert fields["DisplayVersion"] == "3.4.0"
         assert str(target / "Uninstall.exe") in fields["UninstallString"]
         for folder in ("StartMenu", "Desktop"):
             assert (base / folder / "Download Craft.lnk").is_file()

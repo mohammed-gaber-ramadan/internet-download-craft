@@ -111,6 +111,8 @@ public class Bridge
                         ["videoButton"] = videoButton(),
                         ["megaFiles"] = true,
                         ["youtubeFormats"] = true,
+                        ["siteFormats"] = true,
+                        ["sites"] = new JsonArray(Sites.Names.Select(n => (JsonNode)n).ToArray()),
                     }, origin);
                     return;
                 }
@@ -263,5 +265,5 @@ public class SingleInstance
 public static class AppInfo
 {
     public const string Name = "Download Craft";
-    public static string Version => "3.3.6";
+    public static string Version => "3.4.0";
 }

@@ -200,15 +200,22 @@ public class Manager
         SaveSoon();
     }
 
-    public DownloadItem AddYoutube(string url, string title, YoutubeChoice choice, bool start = true)
+    public DownloadItem AddYoutube(string url, string title, YoutubeChoice choice, bool start = true, string cookies = null, string userAgent = null)
     {
-        url = Youtube.CleanUrl(url) ?? throw new MediaException("Invalid YouTube video address.");
+        var target = Sites.Clean(url) ?? throw new MediaException("Invalid video address.");
+        url = target.Url;
         var category = choice.Extension == "mp3" ? "Music" : "Video";
         var name = Util.SafeFileName(title);
         if (name.Length > 120) name = name[..120];
         var it = Add(url, name + "." + choice.Extension, SaveDirFor(category), category, title, start: false, queue: Queues[0].Name);
-        it.Kind = "youtube";
+        it.Kind = "youtube";   // an extractor download: YouTube or another supported site
         it.Youtube = choice;
+        if (target.Site.Name != "YouTube")
+        {
+            // Kept with the job like other downloads' headers, so a signed-in post can be resumed after a restart.
+            if (!string.IsNullOrEmpty(cookies)) it.Headers["Cookie"] = cookies;
+            if (Sites.CleanAgent(userAgent) is { Length: > 0 } ua) it.Headers["User-Agent"] = ua;
+        }
         it.Resumable = false;
         if (start) { Queues[0].Running = true; PumpQueues(); }
         return it;

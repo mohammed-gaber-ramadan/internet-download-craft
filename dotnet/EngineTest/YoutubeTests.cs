@@ -65,6 +65,100 @@ public static class YoutubeTests
         }
     }
 
+    /// <summary>Instagram, X, Reddit and the other supported sites through the same extractor path.</summary>
+    static async Task SiteChecks(Manager m, Action<string, bool> Check, Func<DownloadItem, Task> Wait)
+    {
+        string Clean(string u) => Sites.Clean(u)?.Url;
+        // Weekly extractor refresh: a recent check never touches the network or the working copy.
+        var toolDir = Path.Combine(Path.GetTempPath(), "dc-refresh-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(toolDir);
+        try
+        {
+            File.WriteAllText(Path.Combine(toolDir, "yt-dlp.exe"), "working copy");
+            File.WriteAllText(Path.Combine(toolDir, "yt-dlp.checked"), "recent");
+            var messages = new List<string>();
+            var refresh = typeof(YoutubeTools).GetMethod("RefreshAsync", BindingFlags.Static | BindingFlags.NonPublic);
+            await (Task)refresh.Invoke(null, new object[] { toolDir, CancellationToken.None, (Action<string>)messages.Add });
+            Check("extractor refresh waits a week between checks", messages.Count == 0 && File.ReadAllText(Path.Combine(toolDir, "yt-dlp.exe")) == "working copy");
+        }
+        finally { Directory.Delete(toolDir, true); }
+        Check("X/Twitter links become one x.com address without share parameters",
+            Clean("https://twitter.com/someone/status/179?s=20&t=abc") == "https://x.com/someone/status/179"
+            && Clean("https://mobile.twitter.com/someone/status/179") == "https://x.com/someone/status/179");
+        Check("tracking parameters removed, needed ones kept",
+            Clean("https://www.instagram.com/reel/Cabc123/?igsh=xyz&utm_source=ig") == "https://www.instagram.com/reel/Cabc123/"
+            && Clean("https://www.facebook.com/watch/?v=123&fbclid=zz") == "https://www.facebook.com/watch/?v=123"
+            && Clean("https://vimeo.com/76979871#t=10") == "https://vimeo.com/76979871");
+        Check("site names", Sites.Clean("https://fb.watch/abcDEF/")?.Site.Name == "Facebook" && Sites.Clean("https://v.redd.it/xyz")?.Site.Name == "Reddit"
+            && Sites.Clean("https://www.tiktok.com/@a/video/1")?.Site.Name == "TikTok" && Sites.Clean("https://youtu.be/tj0oa1_WvNM")?.Site.Name == "YouTube");
+        foreach (var u in new[] { "https://x.com.evil.example/a/status/1", "http://x.com/a/status/1", "https://www.instagram.com/",
+                                  "https://user:pw@vimeo.com/1", "https://vimeo.com:8443/1", "https://example.org/video.mp4", "https://notinstagram.com/p/1" })
+            Check("refuse " + u, Sites.Clean(u) == null);
+        var jar = Sites.CookieFile("https://www.instagram.com/reel/C1/", "csrftoken=a1; bad=x\ty; sessionid=secret");
+        Check("sign-in cookies written for the site's domain, unsafe values skipped",
+            jar.StartsWith("# Netscape HTTP Cookie File\n") && jar.Contains(".instagram.com\tTRUE\t/\tTRUE\t") && jar.Contains("\tsessionid\tsecret\n") && !jar.Contains("bad"));
+        Check("no cookies, no file", Sites.CookieFile("https://x.com/a/status/1", "") == null);
+        Check("site sign-in error names the site", Youtube.Error("ERROR: login required. Use --cookies", "Instagram").Contains("Sign in to Instagram")
+            && Youtube.Error("ERROR: Unsupported URL: https://x.com/home", "X (Twitter)").Contains("Open the post")
+            && Youtube.Error("HTTP Error 429: Too Many Requests", "TikTok").Contains("limiting"));
+
+        JsonObject J(string s) => JsonNode.Parse(s).AsObject();
+        // X/TikTok/Facebook style: ordinary MP4 files without codec details already carry sound.
+        var x = Youtube.Parse(J("""{"id":"1","title":"Post","formats":[{"format_id":"http-832","ext":"mp4","height":720,"url":"https://v/720.mp4"},{"format_id":"http-2176","ext":"mp4","height":1080,"url":"https://v/1080.mp4"},{"format_id":"hls-audio","ext":"mp4","vcodec":"none","url":"https://v/a.m3u8"},{"format_id":"bad id","height":2160,"url":"https://v/4k.mp4"}]}"""), "https://x.com/a/status/1", "X (Twitter)");
+        Check("muxed MP4 qualities best first, then MP3", string.Join("|", x.Choices.Select(c => c.Label + "=" + c.Format)) ==
+            "1080p video + audio (MP4)=http-2176|720p video + audio (MP4)=http-832|MP3 audio=hls-audio");
+        // Reddit/Instagram style: separate picture and sound are joined.
+        var reddit = Youtube.Parse(J("""{"id":"r","formats":[{"format_id":"dash-720","ext":"mp4","height":720,"vcodec":"avc1","acodec":"none","url":"https://v/v.mp4"},{"format_id":"dash-audio","ext":"m4a","vcodec":"none","acodec":"mp4a","abr":128,"url":"https://v/a.m4a"}]}"""), "https://www.reddit.com/r/v/comments/r/", "Reddit");
+        Check("separate picture and sound merged into MP4", reddit.Choices[0].Format == "dash-720+dash-audio" && reddit.Choices[0].Extension == "mp4" && reddit.Choices[1].Extension == "mp3");
+        var webm = Youtube.Parse(J("""{"id":"w","formats":[{"format_id":"v9","ext":"webm","height":480,"vcodec":"vp9","acodec":"none","url":"https://v/v.webm"},{"format_id":"op","ext":"webm","vcodec":"none","acodec":"opus","url":"https://v/a.webm"}]}"""), "https://vimeo.com/1", "Vimeo");
+        Check("WebM picture/sound kept as MKV", webm.Choices[0].Extension == "mkv" && webm.Choices[0].Label.EndsWith("(MKV)"));
+        var silent = Youtube.Parse(J("""{"id":"g","formats":[{"format_id":"gif","ext":"mp4","height":360,"vcodec":"avc1","acodec":"none","url":"https://v/g.mp4"}]}"""), "https://imgur.com/a1", "Imgur");
+        Check("video without any sound offered as such", silent.Choices.Count == 1 && silent.Choices[0].Label == "360p video, no sound (MP4)");
+        var audioOnly = Youtube.Parse(J("""{"id":"s","title":"Track","formats":[{"format_id":"mp3-128","ext":"mp3","vcodec":"none","acodec":"mp3","url":"https://s/t.mp3"}]}"""), "https://soundcloud.com/a/t", "SoundCloud");
+        Check("audio sites offer MP3", audioOnly.Choices.Count == 1 && audioOnly.Choices[0].Extension == "mp3" && audioOnly.Title == "Track");
+        var post = Youtube.Parse(J("""{"_type":"playlist","title":"Carousel","entries":[{"id":"p","formats":[]},{"id":"v","playlist_index":2,"title":"Clip","formats":[{"format_id":"1","ext":"mp4","height":640,"url":"https://i/v.mp4"}]}]}"""), "https://www.instagram.com/p/C1/", "Instagram");
+        Check("multi-video post offers its first video entry", post.Choices.All(c => c.Item == 2) && post.Title == "Clip");
+        try { Youtube.Parse(J("""{"id":"l","is_live":true,"formats":[{"format_id":"1","height":720,"url":"https://t/l.m3u8"}]}"""), "https://www.twitch.tv/someone", "Twitch"); Check("live refused", false); }
+        catch (MediaException e) { Check("live streams refused with the site's name", e.Message.Contains("Live and upcoming Twitch")); }
+
+        // Bridge: a signed-in Instagram reel, as the browser extension sends it.
+        var queued = new List<JsonObject>();
+        var bridge = new YoutubeBridge((_, d) => queued.Add(d));
+        async Task<JsonObject> Lookup(JsonObject request)
+        {
+            var r = await bridge.RequestAsync("/youtube/formats", request);
+            var until = DateTime.UtcNow.AddSeconds(10);
+            while ((bool?)r["pending"] == true && DateTime.UtcNow < until)
+            {
+                await Task.Delay(50);
+                r = await bridge.RequestAsync("/youtube/result", new JsonObject { ["url"] = (string)request["url"], ["job"] = (string)r["job"] });
+            }
+            return r;
+        }
+        const string reel = "https://www.instagram.com/reel/signin123/?igsh=share";
+        var refused = await Lookup(new JsonObject { ["url"] = reel });
+        Check("signed-out lookup explains how to sign in", (bool?)refused["ok"] == false && ((string)refused["error"]).Contains("Sign in to Instagram"));
+        var found = await Lookup(new JsonObject { ["url"] = reel, ["cookies"] = "sessionid=secret; ds_user_id=7", ["userAgent"] = "Fixture Browser/1" });
+        Check("signed-in lookup returns qualities for the clean address", (bool?)found["ok"] == true && (string)found["url"] == "https://www.instagram.com/reel/signin123/"
+            && ((JsonArray)found["items"]).Select(i => (string)i["label"]).SequenceEqual(new[] { "1080p video + audio (MP4)", "720p video + audio (MP4)", "MP3 audio" }));
+        var sent = await bridge.RequestAsync("/youtube/download", new JsonObject { ["url"] = reel, ["token"] = (string)found["token"], ["choice"] = 0 });
+        Check("choice queued with site, cookies and browser identity", (bool?)sent["ok"] == true && queued.Count == 1 && (string)queued[0]["site"] == "Instagram"
+            && (string)queued[0]["cookies"] == "sessionid=secret; ds_user_id=7" && (string)queued[0]["userAgent"] == "Fixture Browser/1" && (string)queued[0]["extension"] == "mp4");
+
+        var log = Path.Combine(AppContext.BaseDirectory, "tools", "youtube", "calls.log");
+        var it = m.AddYoutube((string)queued[0]["url"], (string)queued[0]["pageTitle"], new YoutubeChoice { Format = "http-2176", Extension = "mp4", Label = "1080p" },
+            true, (string)queued[0]["cookies"], (string)queued[0]["userAgent"]);
+        await Wait(it);
+        Check("Instagram download completes as MP4 with sign-in kept for resume", it.Status == "Complete" && it.Path.EndsWith(".mp4") && File.Exists(it.Path)
+            && it.Headers["Cookie"].Contains("sessionid") && !Directory.Exists(Youtube.TempDir(it)));
+        Check("extractor received cookies file and browser identity", File.ReadLines(log).Any(l => l.StartsWith("SITE https://www.instagram.com/reel/signin123/") && l.Contains("cookies=yes") && l.Contains("ua=Fixture Browser/1")));
+        var multi = m.AddYoutube("https://x.com/someone/status/multi1", "Two videos", new YoutubeChoice { Format = "http-832", Extension = "mp4", Item = 2 });
+        await Wait(multi);
+        Check("second video of a multi-video post downloaded", multi.Status == "Complete" && File.ReadLines(log).Any(l => l.Contains("/status/multi1") && l.Contains("item=2")));
+        var yt = m.AddYoutube("https://www.youtube.com/watch?v=tj0oa1_WvNM", "no cookies", new YoutubeChoice { Format = "137+140", Extension = "mkv" }, true, "SID=x", "Agent");
+        await Wait(yt);
+        Check("YouTube keeps its earlier behaviour (no cookies passed)", yt.Status == "Complete" && !yt.Headers.ContainsKey("Cookie"));
+    }
+
     public static async Task<int> Run(string[] args)
     {
         var dir = args[2]; Directory.CreateDirectory(dir);
@@ -149,6 +243,7 @@ public static class YoutubeTests
             Check("completed files preserved", completed.All(f => File.ReadAllText(f.Path) == f.Text));
             Check("cancelled queue does not trigger successful completion actions", !m.Events.Any(e => e.Kind == "queue_done"));
         }
+        await SiteChecks(m, Check, Wait);
         Console.WriteLine("ALL YOUTUBE FIXTURE CHECKS PASSED"); return 0;
         }
         finally
