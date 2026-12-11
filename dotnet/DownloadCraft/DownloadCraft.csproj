@@ -11,7 +11,7 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
-    <Version>3.4.0</Version>
+    <Version>3.4.1</Version>
     <Product>Download Craft</Product>
     <Description>Fast multi-connection download manager</Description>
     <Company>Download Craft</Company>
@@ -23,7 +23,7 @@
     <SelfContained>false</SelfContained>
     <PublishSingleFile>false</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <PublishDir>..\..\dist\native-3.4.0\</PublishDir>
+    <PublishDir>..\..\dist\native-3.4.1\</PublishDir>
     <DebugType>none</DebugType>
     <NoWarn>$(NoWarn);CA1416;SYSLIB0014;WFO1000;WFO5001</NoWarn>
   </PropertyGroup>

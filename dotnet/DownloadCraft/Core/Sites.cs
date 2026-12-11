@@ -38,6 +38,7 @@ public static class Sites
         new("Bandcamp", new[] { "bandcamp.com" }, true),
         new("TED", new[] { "ted.com" }),
         new("Loom", new[] { "loom.com" }),
+        new("RedGifs", new[] { "redgifs.com" }),
     };
 
     /// <summary>The site and its matching domain for a host name; lookalikes (x.com.evil) never match.</summary>

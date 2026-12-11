@@ -61,6 +61,9 @@ assert(r.ok); assert.equal(posts.at(-1).cookies, 'auth=for www.instagram.com');
 // An embedded Vimeo player frame on another site may ask for its own video.
 r = await ask({type:'site-formats', url:'https://player.vimeo.com/video/76979871'}, 2, 'https://player.vimeo.com/video/76979871');
 assert(r.ok);
+// A RedGifs clip shown inside a Reddit post comes from its own RedGifs frame.
+r = await ask({type:'site-formats', url:'https://www.redgifs.com/ifr/subduedusablesilkworm'}, 2, 'https://www.redgifs.com/ifr/subduedusablesilkworm');
+assert(r.ok); assert.equal(posts.at(-1).url, 'https://www.redgifs.com/ifr/subduedusablesilkworm');
 pingReply = {videoButton:true, youtubeFormats:true};
 r = await ask({type:'site-formats', url:status});
 assert.match(r.error, /Update the Download Craft desktop app/);
@@ -81,9 +84,9 @@ function el(tag, attrs={}, kids=[]) {
   for (const k of kids) { k.parentElement = e; e.children.push(k); }
   return e;
 }
-async function page(url, video, replies) {
+async function page(url, video, replies, {hit = null} = {}) {
   const ev = {}, sent = [];
-  const document = {documentElement:el('html'), addEventListener:(n,f)=>ev[n]=f, createElement:t=>el(t), elementsFromPoint:()=>[]};
+  const document = {documentElement:el('html'), addEventListener:(n,f)=>ev[n]=f, createElement:t=>el(t), elementsFromPoint:()=>hit ? [hit] : []};
   let host; document.documentElement.appendChild = h => host = h;
   const shadow = {b:el('b'), x:el('x'), m:el('m')}; shadow.b.firstChild = {nextSibling:{textContent:''}};
   document.createElement = t => { const e = el(t); if (t === 'div') e.attachShadow = () => ({set innerHTML(v){}, getElementById:n=>shadow[n]}); return e; };
@@ -95,7 +98,8 @@ async function page(url, video, replies) {
     chrome:{runtime:{sendMessage:(msg, cb) => { reply(msg).then(cb); }}},
     setTimeout:(f, ms) => ms < 1000 ? setTimeout(f, ms) : 0, clearTimeout(){}, setInterval(){}, addEventListener:(n,f)=>ev[n]=f,
     innerWidth:1200, innerHeight:800});
-  ev.play({target:video}); await tick();
+  if (hit) { ev.mousemove({clientX:10, clientY:10, composedPath:() => []}); } else ev.play({target:video});
+  await tick(); await tick();
   const event = () => ({stopPropagation(){}, preventDefault(){}, composedPath:() => [host]});
   return {sent, menu:shadow.m, click:() => shadow.b.listeners.click(event()), choose:i => shadow.m.children[i].listeners.click(event())};
 }
@@ -136,6 +140,45 @@ assert.equal(p.menu.children[1].textContent, 'MP4 file  4.0 MB');
 p = await page('https://www.instagram.com/reel/Cabc123xyz/', video, {'site-formats':() => ({ok:false, error:signIn}), 'media-list':() => ({items:[]})});
 await p.click(); await tick(); await tick();
 assert.equal(p.menu.children[0].textContent, signIn); assert.equal(p.menu.children[1].textContent, 'Try again');
+// Reddit: the player lists its stream and ready MP4 files, so the menu appears at once (no format lookup),
+// and the video inside the player's shadow root is found when hovering.
+const packaged = JSON.stringify({playbackMp4s:{permutations:[
+  {source:{url:'https://packaged-media.redd.it/abc123/pb/m2-res_480p.mp4?m=x', dimensions:{width:854, height:480}}},
+  {source:{url:'https://packaged-media.redd.it/abc123/pb/m2-res_720p.mp4?m=y', dimensions:{width:1280, height:720}}}]}});
+video = el('video', {}); video.currentSrc = 'blob:https://www.reddit.com/7';
+let player = el('shreddit-player-2', {src:'https://v.redd.it/abc123/HLSPlaylist.m3u8?a=1&v=1&f=sd', 'packaged-media-json':packaged});
+player.shadowRoot = {elementsFromPoint:() => [video]};
+video.getRootNode = () => ({host:player});
+el('shreddit-post', {permalink:'/r/videos/comments/abc123/clip/'}, [player]);
+p = await page('https://www.reddit.com/', video, {'site-formats':() => formats}, {hit:player});
+await p.click(); await tick();
+assert(!p.sent.some(m => m.type === 'site-formats'), 'no waiting for the format lookup');
+assert.deepEqual(p.menu.children.map(c => c.textContent), ['Video stream with sound - choose the quality',
+  'MP4 video with sound 720p', 'MP4 video with sound 480p', 'More formats and MP3 audio…']);
+await p.choose(1); await tick();
+assert.equal(p.sent.at(-1).type, 'media-download');
+assert.equal(p.sent.at(-1).url, 'https://packaged-media.redd.it/abc123/pb/m2-res_720p.mp4?m=y');
+await p.click(); await tick(); await p.choose(3); await tick();
+assert.equal(p.sent.find(m => m.type === 'site-formats').url, 'https://www.reddit.com/r/videos/comments/abc123/clip/');
+assert.equal(p.menu.children[1].textContent, 'MP3 audio');
+// A Reddit GIF plays a plain MP4.
+video = el('video', {}); video.currentSrc = 'https://preview.redd.it/funny-cat.gif?format=mp4&s=abc';
+el('shreddit-post', {permalink:'/r/gifs/comments/def456/cat/'}, [el('div', {}, [video])]);
+p = await page('https://www.reddit.com/r/gifs/', video, {});
+await p.click(); await tick();
+assert.equal(p.menu.children[0].textContent, 'This video file (GIF or clip)');
+await p.choose(0); await tick();
+assert.equal(p.sent.at(-1).url, 'https://preview.redd.it/funny-cat.gif?format=mp4&s=abc');
+// RedGifs: the clicked clip in a feed is named by its media addresses (the API playlist alone returns 403).
+video = el('video', {}); video.currentSrc = 'blob:https://www.redgifs.com/9'; video.poster = 'https://media.redgifs.com/SubduedUsableSilkworm-poster.jpg';
+el('div', {}, [video]);
+p = await page('https://www.redgifs.com/niches/funny', video, {'site-formats':() => formats});
+await p.click(); await tick();
+assert.equal(p.sent.find(m => m.type === 'site-formats').url, 'https://www.redgifs.com/watch/subduedusablesilkworm');
+video = el('video', {}); video.currentSrc = 'https://api.redgifs.com/v2/gifs/subduedusablesilkworm/sd.m3u8'; el('div', {}, [video]);
+p = await page('https://www.redgifs.com/watch/othername', video, {'site-formats':() => formats});
+await p.click(); await tick();
+assert.equal(p.sent.find(m => m.type === 'site-formats').url, 'https://www.redgifs.com/watch/subduedusablesilkworm');
 // A page that isn't a supported site keeps the captured-media path.
 video = el('video', {}); video.currentSrc = 'https://cdn.example.org/clip.mp4';
 p = await page('https://example.org/watch', video, {'media-list':() => ({items:[]})});

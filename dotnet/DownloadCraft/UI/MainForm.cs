@@ -754,6 +754,8 @@ public class MainForm : ThemedForm, ILocalizedContent
         {
             var url = (string)d["url"];
             var ext = Util.ExtOf(url.Split('?')[0]);
+            // Sites such as Reddit serve GIFs as MP4 video (".../clip.gif?format=mp4").
+            if (System.Text.RegularExpressions.Regex.IsMatch(url, @"[?&]format=mp4(&|$)") || ((string)d["mime"] ?? "").StartsWith("video/mp4")) ext = "mp4";
             NewDownload(url, referer, headers, title.Length > 0 ? Util.SafeFileName(title) + "." + (ext.Length > 0 ? ext : "mp4") : "", title, true);
         }
         else if (kind == "media")

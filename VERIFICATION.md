@@ -1,3 +1,14 @@
+# Release 3.4.1 - 11 December 2026 (guide, RedGifs, faster Reddit; extension 1.6.1)
+
+- Owner acceptance: the owner tested the 3.4.1 test copy ("working fine") and asked for this release.
+- `python dotnet/tools/package_release.py`: Release build/publish 0 warnings / 0 errors. Log: `.build-profile/release-3.4.1-package.log`.
+- Extension tests pass: `sites_extension_test.mjs` (now also RedGifs feed/API naming and Reddit-embedded frames, Reddit instant menu from player `src`/`packaged-media-json`, GIF MP4, shadow-root hover detection, "More formats and MP3 audio" lookup), plus the LinkedIn, YouTube and MEGA tests.
+- `python dotnet/tools/test_ui.py`: all checks pass. Guide: 24 matching English/Arabic chapters, keyed chapter buttons (quick wins, video websites, practice), all 28 sites listed, bullets drawn and indented, Tip/Important labels (Arabic نصيحة/مهم), HTML lists and note boxes, language switching keeps the chapter. When an installed Download Craft holds ports 47614/47615, the bridge check uses free ports.
+- `python dotnet/tools/test_youtube.py --packaged` and `python tests/release_test.py` (actual 3.4.0 -> 3.4.1 upgrade) pass. Logs: `.build-profile/release-3.4.1-youtube.log`, `.build-profile/release-3.4.1-lifecycle.log`.
+- `rebuild_check`: build and native screenshot pass.
+
+Limits: automated checks use controlled fixtures. Reddit's live player markup was not inspected (Reddit showed a bot check to the test browser), so the owner's test is the live evidence. The release is local only (tag `v3.4.1`), and nothing is pushed.
+
 # Release 3.4.0 - 11 December 2026 (video downloads from 26 websites, extension 1.6.0)
 
 - Owner: the 3.4.0 test copy was provided, and the owner then asked for this release. Per-site live results were not reported in detail, so live behaviour on each website stays unverified here.

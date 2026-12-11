@@ -89,7 +89,8 @@ public static class YoutubeTests
             && Clean("https://www.facebook.com/watch/?v=123&fbclid=zz") == "https://www.facebook.com/watch/?v=123"
             && Clean("https://vimeo.com/76979871#t=10") == "https://vimeo.com/76979871");
         Check("site names", Sites.Clean("https://fb.watch/abcDEF/")?.Site.Name == "Facebook" && Sites.Clean("https://v.redd.it/xyz")?.Site.Name == "Reddit"
-            && Sites.Clean("https://www.tiktok.com/@a/video/1")?.Site.Name == "TikTok" && Sites.Clean("https://youtu.be/tj0oa1_WvNM")?.Site.Name == "YouTube");
+            && Sites.Clean("https://www.tiktok.com/@a/video/1")?.Site.Name == "TikTok"
+            && Sites.Clean("https://www.redgifs.com/watch/subduedusablesilkworm")?.Site.Name == "RedGifs" && Sites.Clean("https://api.redgifs.com.evil.example/x") == null && Sites.Clean("https://youtu.be/tj0oa1_WvNM")?.Site.Name == "YouTube");
         foreach (var u in new[] { "https://x.com.evil.example/a/status/1", "http://x.com/a/status/1", "https://www.instagram.com/",
                                   "https://user:pw@vimeo.com/1", "https://vimeo.com:8443/1", "https://example.org/video.mp4", "https://notinstagram.com/p/1" })
             Check("refuse " + u, Sites.Clean(u) == null);
