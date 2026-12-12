@@ -2,7 +2,15 @@
 
 A fast, multi-connection download manager for Windows 10/11 (x64), written in C# / WinForms on .NET 11.
 
-![Download Craft main window](docs/screenshot.png)
+## Screenshots
+
+![Download Craft in light mode showing download categories and the queue](docs/screenshot.png)
+
+| Dark mode | Download progress |
+| --- | --- |
+| [![Download Craft’s download queue in dark mode](docs/screenshots/download-queue-dark.png)](docs/screenshots/download-queue-dark.png) | [![Download status showing transfer speed, time remaining, and connection details](docs/screenshots/download-progress.png)](docs/screenshots/download-progress.png) |
+
+Screenshots show sample downloads.
 
 ## Features
 
