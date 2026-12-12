@@ -2,6 +2,8 @@
 
 A fast, multi-connection download manager for Windows 10/11 (x64), written in C# / WinForms on .NET 11.
 
+[![Download for Windows x64](docs/download-windows.svg)](https://github.com/mohammed-gaber-ramadan/internet-download-craft/releases/latest)
+
 ## Screenshots
 
 ![Download Craft in light mode showing download categories and the queue](docs/screenshot.png)
@@ -26,7 +28,7 @@ Screenshots show sample downloads.
 
 ## Download
 
-Get the installer or the portable ZIP from the **[GitHub Releases](../../releases)** page. Both include a private .NET runtime, so nothing else needs to be installed. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Get the installer or the portable ZIP from the **[latest Windows release](https://github.com/mohammed-gaber-ramadan/internet-download-craft/releases/latest)**. Both include a private .NET runtime, so nothing else needs to be installed. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Build from source
 
