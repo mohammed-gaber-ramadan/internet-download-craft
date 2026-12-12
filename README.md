@@ -60,6 +60,8 @@ The installer detects the existing installation, shows Upgrade and preserves its
 
 ## Developer commands
 
+Follow the [development workflow](AGENTS.md) before starting a change and when reporting its results. The [governance workflow](docs/GOVERNANCE-WORKFLOW.md) covers approvals, test copies, releases, clean-up and publishing.
+
 - Build/publish preview: `python dotnet/tools/build_native.py`
 - Start preview: `python main.py` (dist/native-3.4.1)
 - Build distributions offline: `python dotnet/tools/package_release.py`
